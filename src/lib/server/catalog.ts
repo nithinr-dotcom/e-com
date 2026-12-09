@@ -1,0 +1,58 @@
+import "server-only";
+import { cacheLife, cacheTag } from "next/cache";
+import type { CategorySlug, Product } from "@/lib/products";
+import { collections, type ProductDoc } from "./db";
+
+export const PRODUCTS_TAG = "products";
+
+export function toProduct(doc: ProductDoc): Product {
+  // Map explicitly so only plain, serialisable values leave the server.
+  return {
+    id: doc._id.toHexString(),
+    slug: doc.slug,
+    name: doc.name,
+    category: doc.category,
+    price: doc.price,
+    compareAtPrice: doc.compareAtPrice ?? undefined,
+    short: doc.short,
+    description: doc.description,
+    details: doc.details ?? [],
+    option: doc.option?.values?.length ? doc.option : undefined,
+    stone: doc.stone ?? "none",
+    bestseller: !!doc.bestseller,
+    isNew: !!doc.isNew,
+    image: doc.image || undefined,
+    tint: doc.tint || "#f4ede3",
+    stock: doc.stock ?? 0,
+    active: doc.active !== false,
+  };
+}
+
+/** All active products. Cached and shared by every storefront page; admin edits call updateTag(PRODUCTS_TAG). */
+export async function getProducts(): Promise<Product[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(PRODUCTS_TAG);
+  const { products } = await collections();
+  const docs = await products.find({ active: { $ne: false } }).sort({ createdAt: 1, _id: 1 }).toArray();
+  return docs.map(toProduct);
+}
+
+export async function getProduct(slug: string) {
+  return (await getProducts()).find((p) => p.slug === slug);
+}
+
+export async function getProductsByCategory(category: CategorySlug) {
+  return (await getProducts()).filter((p) => p.category === category);
+}
+
+export async function getBestsellers() {
+  return (await getProducts()).filter((p) => p.bestseller);
+}
+
+export async function getRelated(product: Product, count = 4) {
+  const all = await getProducts();
+  const same = all.filter((p) => p.category === product.category && p.slug !== product.slug);
+  const others = all.filter((p) => p.category !== product.category);
+  return [...same, ...others].slice(0, count);
+}
