@@ -19,13 +19,13 @@ export function CollectionView({ products, active }: { products: Product[]; acti
   const sorted = useMemo(() => [...products].sort(sorts[sort].fn), [products, sort]);
 
   const chip = (isActive: boolean) =>
-    `border px-4 py-2 text-xs uppercase tracking-[0.15em] transition-colors ${
-      isActive ? "border-ink bg-ink text-ivory" : "border-line hover:border-ink"
+    `rounded-full border px-4 py-2 text-xs uppercase tracking-[0.15em] transition-colors ${
+      isActive ? "border-ink bg-ink text-ivory" : "border-line bg-white/60 hover:border-berry hover:text-berry"
     }`;
 
   return (
     <>
-      <div className="mb-10 flex flex-col gap-4 border-y border-line py-4 md:flex-row md:items-center md:justify-between">
+      <div className="mb-12 flex flex-col gap-4 py-2 md:flex-row md:items-center md:justify-between">
         <nav aria-label="Categories" className="flex flex-wrap gap-2">
           <Link href="/shop" className={chip(!active)} aria-current={!active ? "page" : undefined}>All</Link>
           {categories.map((c) => (
@@ -46,7 +46,7 @@ export function CollectionView({ products, active }: { products: Product[]; acti
             id="sort"
             value={sort}
             onChange={(e) => setSort(e.target.value as SortKey)}
-            className="border border-line bg-ivory px-3 py-2"
+            className="rounded-full border border-line bg-white/70 px-4 py-2"
           >
             {Object.entries(sorts).map(([k, s]) => (
               <option key={k} value={k}>{s.label}</option>

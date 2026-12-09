@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { AddToCart } from "@/components/AddToCart";
 import { Icon } from "@/components/Icon";
 import { ProductArt } from "@/components/ProductArt";
 import { ProductGrid } from "@/components/ProductCard";
 import { Promises } from "@/components/Promises";
+import { Product3D } from "@/components/three/Scenes";
 import { getCategory, toArtInfo } from "@/lib/products";
 import { getProduct, getProducts, getRelated } from "@/lib/server/catalog";
 import { formatPrice, site } from "@/lib/site";
@@ -35,7 +37,34 @@ function Accordion({ title, children, open = false }: { title: string; children:
   );
 }
 
-export default async function ProductPage({ params }: PageProps<"/products/[slug]">) {
+// The page shell is shared by every product link (instant navigation); the
+// product itself streams in from the cached catalogue inside <Suspense>.
+export default function ProductPage({ params }: PageProps<"/products/[slug]">) {
+  return (
+    <Suspense fallback={<ProductSkeleton />}>
+      <ProductDetails params={params} />
+    </Suspense>
+  );
+}
+
+function ProductSkeleton() {
+  return (
+    <div className="mx-auto max-w-7xl animate-pulse px-4 py-10 sm:px-6" aria-busy="true" aria-label="Loading product">
+      <div className="mb-8 h-3 w-56 rounded-full bg-line" />
+      <div className="grid gap-10 lg:grid-cols-[1.2fr_1fr] lg:gap-16">
+        <div className="aspect-square rounded-[2.5rem] bg-cream" />
+        <div className="space-y-5">
+          <div className="h-12 w-3/4 rounded-full bg-line" />
+          <div className="h-6 w-40 rounded-full bg-line" />
+          <div className="h-20 w-full rounded-3xl bg-cream" />
+          <div className="h-12 w-full rounded-full bg-line" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+async function ProductDetails({ params }: { params: Promise<{ slug: string }> }) {
   const product = await getProduct((await params).slug);
   if (!product) notFound();
   const category = getCategory(product.category)!;
@@ -69,27 +98,30 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
       </nav>
 
       <div className="grid gap-10 lg:grid-cols-[1.2fr_1fr] lg:gap-16">
-        <div className="grid grid-cols-2 gap-3">
-          <div className="relative col-span-2 aspect-[4/5] overflow-hidden">
-            <ProductArt product={product} priority sizes="(min-width: 1024px) 55vw, 100vw" />
+        <div className="grid grid-cols-2 gap-4">
+          <div className="aura-bg relative col-span-2 aspect-square overflow-hidden rounded-[2.5rem] border border-white shadow-[0_30px_70px_-40px_rgb(156_79_90/0.55)]">
+            <Product3D product={product} className="absolute inset-0 [mask-image:radial-gradient(closest-side,black_82%,transparent)]" />
+            <p className="glass pointer-events-none absolute bottom-5 left-1/2 -translate-x-1/2 rounded-full px-4 py-1.5 text-[0.65rem] uppercase tracking-[0.22em] text-muted">
+              ✦ Drag to turn · 3D preview
+            </p>
           </div>
-          <div className="relative aspect-[4/5] overflow-hidden">
+          <div className="arch relative aspect-[4/5] overflow-hidden">
+            <ProductArt product={product} priority sizes="(min-width: 1024px) 27vw, 50vw" />
+          </div>
+          <div className="arch relative aspect-[4/5] overflow-hidden">
             <ProductArt product={product} variant={1} sizes="(min-width: 1024px) 27vw, 50vw" />
-          </div>
-          <div className="relative aspect-[4/5] overflow-hidden">
-            <ProductArt product={product} variant={2} sizes="(min-width: 1024px) 27vw, 50vw" />
           </div>
         </div>
 
         <div className="lg:sticky lg:top-32 lg:self-start">
-          {product.isNew && <p className="eyebrow mb-3">New arrival</p>}
+          {product.isNew && <p className="eyebrow mb-3">✦ New arrival</p>}
           <h1 className="font-serif text-4xl leading-tight sm:text-5xl">{product.name}</h1>
           <p className="mt-4 text-xl">
             {formatPrice(product.price)}
             {onSale && (
               <>
                 <s className="ml-3 text-base text-muted">{formatPrice(product.compareAtPrice!)}</s>
-                <span className="ml-3 bg-blush px-2 py-1 align-middle text-xs uppercase tracking-[0.12em]">
+                <span className="ml-3 rounded-full bg-blush px-3 py-1 align-middle text-xs uppercase tracking-[0.12em] text-berry">
                   Save {Math.round((1 - product.price / product.compareAtPrice!) * 100)}%
                 </span>
               </>
@@ -133,7 +165,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
       </div>
 
       <section className="pt-24">
-        <h2 className="mb-10 font-serif text-4xl">You may also like</h2>
+        <h2 className="mb-12 text-center font-serif text-5xl">You may also <span className="font-script text-[1.2em] text-berry">love</span></h2>
         <ProductGrid products={await getRelated(product)} />
       </section>
     </div>

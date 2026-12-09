@@ -27,7 +27,7 @@ export function AddToCart({ slug, name, price, stock, art, option }: Props) {
             {option.values.map((v) => (
               <label
                 key={v}
-                className={`cursor-pointer border px-4 py-2 text-sm transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-gold ${
+                className={`cursor-pointer rounded-full border px-5 py-2 text-sm transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-gold ${
                   choice === v ? "border-ink bg-ink text-ivory" : "border-line hover:border-ink"
                 }`}
               >
@@ -56,7 +56,7 @@ export function AddToCart({ slug, name, price, stock, art, option }: Props) {
           Add to bag
         </button>
       ) : (
-        <button type="button" className="btn w-full cursor-not-allowed bg-line text-muted" disabled>
+        <button type="button" className="btn w-full cursor-not-allowed bg-line text-muted" disabled aria-disabled>
           Sold out
         </button>
       )}

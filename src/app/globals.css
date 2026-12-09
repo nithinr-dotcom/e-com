@@ -1,18 +1,43 @@
 @import "tailwindcss";
 
-/* Jorzz Aura palette: warm ivory, champagne gold, soft blush, espresso ink */
+/* Jorzz Aura v2: blush, champagne gold and soft plum */
 @theme {
-  --color-ivory: #fbf8f3;
-  --color-cream: #f4ede3;
-  --color-blush: #ecdcd0;
-  --color-gold: #b08d57;
-  --color-gold-dark: #85663a;
-  --color-ink: #2a2320;
-  --color-muted: #6b6058;
-  --color-line: #e6dccf;
+  --color-ivory: #fdf8f6;
+  --color-cream: #f9efea;
+  --color-blush: #f4dfd9;
+  --color-rose: #e8b9b2;
+  --color-berry: #9c4f5a;
+  --color-gold: #c9a063;
+  --color-gold-dark: #8a6a35;
+  --color-ink: #3b2a2f;
+  --color-muted: #75626a;
+  --color-line: #eedcd6;
 
   --font-serif: var(--font-cormorant), ui-serif, Georgia, serif;
   --font-sans: var(--font-jost), ui-sans-serif, system-ui, sans-serif;
+  --font-script: var(--font-pinyon), "Brush Script MT", cursive;
+
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-marquee: marquee 40s linear infinite;
+  --animate-shimmer: shimmer 6s linear infinite;
+  --animate-twinkle: twinkle 3.2s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@keyframes shimmer {
+  from { background-position: 0% 50%; }
+  to { background-position: 200% 50%; }
+}
+@keyframes twinkle {
+  0%, 100% { opacity: 0.2; transform: scale(0.7) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1) rotate(45deg); }
 }
 
 html {
@@ -30,10 +55,20 @@ body {
 }
 
 .eyebrow {
-  font-size: 0.75rem;
-  letter-spacing: 0.22em;
+  font-size: 0.72rem;
+  letter-spacing: 0.24em;
   text-transform: uppercase;
-  color: var(--color-gold-dark);
+  color: var(--color-berry);
+}
+
+/* Liquid-gold text */
+.text-gold-shimmer {
+  background: linear-gradient(100deg, #9a7438 0%, #d9b46e 22%, #f6e3b4 35%, #c99a52 50%, #9a7438 65%, #e6c483 80%, #9a7438 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: var(--animate-shimmer);
 }
 
 .btn {
@@ -41,26 +76,90 @@ body {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  padding: 0.9rem 1.75rem;
-  font-size: 0.8rem;
+  border-radius: 9999px;
+  padding: 0.95rem 1.9rem;
+  font-size: 0.78rem;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+  transition: background-color 0.25s, color 0.25s, border-color 0.25s, box-shadow 0.25s, transform 0.25s;
+}
+.btn:active {
+  transform: translateY(1px);
 }
 .btn-dark {
   background: var(--color-ink);
   color: var(--color-ivory);
+  box-shadow: 0 10px 30px -12px rgb(59 42 47 / 0.6);
 }
 .btn-dark:hover {
-  background: var(--color-gold-dark);
+  background: var(--color-berry);
+  box-shadow: 0 14px 34px -12px rgb(156 79 90 / 0.65);
 }
 .btn-outline {
-  border: 1px solid var(--color-ink);
+  border: 1px solid rgb(59 42 47 / 0.35);
   color: var(--color-ink);
+  background: rgb(255 255 255 / 0.35);
+  backdrop-filter: blur(8px);
 }
 .btn-outline:hover {
+  border-color: var(--color-ink);
   background: var(--color-ink);
   color: var(--color-ivory);
+}
+
+/* Frosted glass surface */
+.glass {
+  background: rgb(255 255 255 / 0.55);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  border: 1px solid rgb(255 255 255 / 0.7);
+  box-shadow: 0 20px 50px -24px rgb(156 79 90 / 0.35);
+}
+
+/* Arch frame used for product and category imagery */
+.arch {
+  border-radius: 999px 999px 1.75rem 1.75rem;
+}
+
+/* Soft aura glow behind hero content */
+.aura-bg {
+  background:
+    radial-gradient(60% 55% at 78% 45%, rgb(247 214 220 / 0.9) 0%, transparent 70%),
+    radial-gradient(40% 40% at 15% 20%, rgb(249 231 204 / 0.85) 0%, transparent 70%),
+    radial-gradient(50% 50% at 30% 90%, rgb(244 223 217 / 0.9) 0%, transparent 70%),
+    var(--color-ivory);
+}
+
+/* Reveal-on-scroll (see components/Reveal.tsx) */
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: var(--delay, 0ms);
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* 3D tilt card (see components/Tilt.tsx) */
+.tilt {
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transform-style: preserve-3d;
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+  will-change: transform;
+}
+.tilt-shine {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.35s;
+  background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgb(255 255 255 / 0.55), transparent 45%);
+  mix-blend-mode: soft-light;
+}
+.tilt:hover .tilt-shine {
+  opacity: 1;
 }
 
 details > summary {
@@ -78,7 +177,17 @@ details[open] .chevron {
   html {
     scroll-behavior: auto;
   }
-  * {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
     transition: none !important;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+  .tilt {
+    transform: none !important;
   }
 }

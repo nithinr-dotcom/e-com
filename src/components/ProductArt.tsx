@@ -122,16 +122,30 @@ export function ProductArt({
   const zoom = variant === 1 ? "scale(1.35) translate(-52 -70)" : variant === 2 ? "rotate(-12 200 250)" : undefined;
 
   return (
-    <svg viewBox="0 0 400 500" className="h-full w-full" role="img" aria-label={product.name} style={{ background: variant === 2 ? "#efe5da" : product.tint }}>
+    <svg viewBox="0 0 400 500" className="h-full w-full" role="img" aria-label={product.name}>
       <defs>
         <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#f3dfae" />
-          <stop offset="0.45" stopColor="#c9a25e" />
-          <stop offset="0.75" stopColor="#a47c3e" />
-          <stop offset="1" stopColor="#e8cf95" />
+          <stop offset="0" stopColor="#fbe9bf" />
+          <stop offset="0.35" stopColor="#e2bb72" />
+          <stop offset="0.6" stopColor="#a87b3a" />
+          <stop offset="0.85" stopColor="#f0d498" />
+          <stop offset="1" stopColor="#c49450" />
         </linearGradient>
+        <radialGradient id={`${id}-bg`} cx="0.5" cy="0.42" r="0.75">
+          <stop offset="0" stopColor="#ffffff" />
+          <stop offset="0.55" stopColor={variant === 2 ? "#f6e4dc" : product.tint} />
+          <stop offset="1" stopColor={variant === 2 ? "#ecd3cb" : "#efdcd4"} />
+        </radialGradient>
+        <filter id={`${id}-soft`} x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="14" />
+        </filter>
+        <filter id={`${id}-lift`} x="-20%" y="-20%" width="140%" height="140%">
+          <feDropShadow dx="0" dy="10" stdDeviation="8" floodColor="#9c4f5a" floodOpacity="0.22" />
+        </filter>
       </defs>
-      <g transform={zoom}>
+      <rect width="400" height="500" fill={`url(#${id}-bg)`} />
+      <ellipse cx="200" cy="410" rx="120" ry="16" fill="#9c4f5a" opacity="0.12" filter={`url(#${id}-soft)`} />
+      <g transform={zoom} filter={`url(#${id}-lift)`}>
         <Piece product={product} id={id} />
       </g>
     </svg>
