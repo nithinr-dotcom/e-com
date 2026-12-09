@@ -9,6 +9,7 @@ import { Carousel } from "@/components/Carousel";
 import { Gallery } from "@/components/Gallery";
 import { ProductRow } from "@/components/ProductCard";
 import { RecentlyViewed } from "@/components/RecentlyViewed";
+import { TryOnButton } from "@/components/tryon/TryOnButton";
 import { productImages } from "@/lib/renders";
 import { getCategory, toArtInfo } from "@/lib/products";
 import { getProduct, getProducts, getRelated } from "@/lib/server/catalog";
@@ -129,6 +130,7 @@ async function ProductDetails({ params }: { params: PageProps<"/products/[slug]"
           <div className="mt-8">
             <AddToCart slug={product.slug} name={product.name} price={product.price} stock={product.stock} art={art} option={product.option} />
           </div>
+          <TryOnButton slug={product.slug} name={product.name} price={product.price} art={art} option={product.option} />
 
           <ul className="mt-8 grid grid-cols-3 border-y border-line py-5 text-center text-[0.65rem] uppercase tracking-[0.14em]">
             {[
