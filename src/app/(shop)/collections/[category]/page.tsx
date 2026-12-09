@@ -25,9 +25,9 @@ async function Collection({ params }: { params: PageProps<"/collections/[categor
 
   return (
     <>
-      <header className="fade-up mb-10 text-center">
+      <header className="fade-up mb-8 text-center sm:mb-10">
         <p className="eyebrow">Collection</p>
-        <h1 className="mt-3 font-serif text-5xl font-normal sm:text-7xl">{category.name}</h1>
+        <h1 className="mt-3 font-serif text-[2.75rem] font-normal leading-none sm:text-7xl">{category.name}</h1>
         <p className="mx-auto mt-4 max-w-md text-muted">{category.blurb}.</p>
       </header>
       <Suspense fallback={<CollectionView products={products} active={category.slug} />}>
@@ -39,7 +39,7 @@ async function Collection({ params }: { params: PageProps<"/collections/[categor
 
 export default function CollectionPage({ params }: PageProps<"/collections/[category]">) {
   return (
-    <div className="mx-auto max-w-[90rem] px-5 pb-10 pt-14 sm:px-8 sm:pt-20">
+    <div className="mx-auto max-w-[90rem] px-5 pb-10 pt-10 sm:px-8 sm:pt-20">
       <Suspense fallback={<div className="h-[70vh]" />}>
         <Collection params={params} />
       </Suspense>

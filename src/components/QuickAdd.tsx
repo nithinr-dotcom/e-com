@@ -14,8 +14,8 @@ type Props = {
 };
 
 /**
- * Add to bag from a product card. Slides up on hover (desktop); on touch
- * screens a small + button opens it. Pieces with sizes show the sizes.
+ * Add to bag from a product card. Slides up on hover with a mouse; on touch
+ * screens (phones and tablets alike) a small + button opens it. Pieces with sizes show the sizes.
  */
 export function QuickAdd({ slug, name, price, art, option }: Props) {
   const [open, setOpen] = useState(false);
@@ -29,16 +29,16 @@ export function QuickAdd({ slug, name, price, art, option }: Props) {
       <button
         type="button"
         onClick={() => (option ? setOpen((o) => !o) : add())}
-        className="absolute bottom-3 right-3 flex h-9 w-9 items-center justify-center rounded-full bg-ivory/95 shadow-sm transition-transform active:scale-95 lg:hidden"
+        className="absolute bottom-2 right-2 flex h-10 w-10 sm:bottom-3 sm:right-3 items-center justify-center rounded-full bg-ivory/95 shadow-sm transition-transform active:scale-95 pointer-fine:hidden"
         aria-label={`Quick add ${name}`}
         aria-expanded={option ? open : undefined}
       >
         <Icon name={open ? "close" : "plus"} className="h-4 w-4" />
       </button>
       <div
-        className={`absolute inset-x-3 bottom-14 bg-ivory/95 lg:bottom-3 backdrop-blur transition-all duration-500 ease-[var(--ease-lux)] ${
+        className={`absolute inset-x-2 bottom-14 bg-ivory/95 backdrop-blur sm:inset-x-3 sm:bottom-15 pointer-fine:bottom-3 transition-all duration-500 ease-[var(--ease-lux)] ${
           open ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-3 opacity-0"
-        } lg:pointer-events-none lg:visible lg:translate-y-3 lg:group-focus-within:pointer-events-auto lg:group-hover:pointer-events-auto lg:opacity-0 lg:group-focus-within:translate-y-0 lg:group-focus-within:opacity-100 lg:group-hover:translate-y-0 lg:group-hover:opacity-100 ${open ? "" : "invisible"}`}
+        } pointer-fine:pointer-events-none pointer-fine:visible pointer-fine:translate-y-3 pointer-fine:opacity-0 pointer-fine:group-focus-within:pointer-events-auto pointer-fine:group-hover:pointer-events-auto pointer-fine:group-focus-within:translate-y-0 pointer-fine:group-focus-within:opacity-100 pointer-fine:group-hover:translate-y-0 pointer-fine:group-hover:opacity-100 ${open ? "" : "invisible"}`}
       >
         {option ? (
           <div className="p-3">
@@ -49,7 +49,7 @@ export function QuickAdd({ slug, name, price, art, option }: Props) {
                   key={v}
                   type="button"
                   onClick={() => add(v)}
-                  className="min-w-10 border border-line px-2.5 py-1.5 text-xs transition-colors hover:border-ink hover:bg-ink hover:text-ivory"
+                  className="min-h-9 min-w-10 border border-line px-2.5 py-1.5 text-xs transition-colors hover:border-ink hover:bg-ink hover:text-ivory"
                   aria-label={`Add ${name}, ${option.name} ${v}`}
                 >
                   {v}

@@ -11,7 +11,7 @@ export function CartPageView() {
 
   if (lines.length === 0) {
     return (
-      <div className="border border-line p-12 text-center">
+      <div className="border border-line px-6 py-12 text-center sm:p-12">
         <p className="font-serif text-2xl">Your bag is empty</p>
         <Link href="/shop" className="btn btn-dark mt-6">Start shopping</Link>
       </div>
@@ -21,11 +21,11 @@ export function CartPageView() {
   const shipping = subtotal >= site.freeShippingThreshold ? 0 : site.shippingFee;
 
   return (
-    <div className="grid gap-10 lg:grid-cols-[1.6fr_1fr]">
+    <div className="grid gap-8 md:grid-cols-[1.5fr_1fr] lg:gap-10">
       <div className="border-t border-line">
         <CartLines lines={lines} />
       </div>
-      <aside className="h-fit space-y-4 bg-cream p-6">
+      <aside className="-mx-5 h-fit space-y-4 bg-cream p-5 sm:mx-0 sm:p-6 md:sticky md:top-24">
         <FreeShippingBar subtotal={subtotal} />
         <dl className="space-y-2 border-t border-line pt-4 text-sm">
           <div className="flex justify-between"><dt>Subtotal</dt><dd>{formatPrice(subtotal)}</dd></div>

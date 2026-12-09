@@ -34,18 +34,18 @@ export default async function Dashboard() {
   return (
     <>
       <PageTitle>Dashboard</PageTitle>
-      <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <ul className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         {stats.map((s) => (
-          <li key={s.label} className="border border-line bg-white p-5">
-            <p className="text-xs uppercase tracking-[0.12em] text-muted">{s.label}</p>
-            <p className="mt-2 font-serif text-3xl">
+          <li key={s.label} className="border border-line bg-white p-4 sm:p-5">
+            <p className="text-[0.68rem] uppercase tracking-[0.1em] text-muted sm:text-xs sm:tracking-[0.12em]">{s.label}</p>
+            <p className="mt-2 font-serif text-2xl sm:text-3xl">
               {s.href ? <Link href={s.href} className="hover:text-gold-dark">{s.value}</Link> : s.value}
             </p>
           </li>
         ))}
       </ul>
 
-      <div className="mt-10 grid gap-8 xl:grid-cols-[2fr_1fr]">
+      <div className="mt-8 grid gap-8 sm:mt-10 xl:grid-cols-[2fr_1fr]">
         <section>
           <h2 className="mb-4 font-serif text-2xl">Recent orders</h2>
           <table className="w-full border border-line bg-white text-sm">
@@ -53,13 +53,13 @@ export default async function Dashboard() {
               {recent.map((o) => (
                 <tr key={o.publicId}>
                   <td className="p-3"><Link href={`/admin/orders/${o._id.toHexString()}`} className="font-medium underline-offset-4 hover:underline">{o.number}</Link></td>
-                  <td className="p-3">{o.customer.name}</td>
-                  <td className="p-3 text-muted">{formatDate(o.createdAt)}</td>
+                  <td className="p-3">{o.customer.name}<span className="block text-xs text-muted sm:hidden">{formatDate(o.createdAt)}</span></td>
+                  <td className="hidden p-3 text-muted sm:table-cell">{formatDate(o.createdAt)}</td>
                   <td className="p-3"><StatusBadge status={o.status} /></td>
-                  <td className="p-3 text-right">{formatPrice(o.total)}</td>
+                  <td className="whitespace-nowrap p-3 text-right">{formatPrice(o.total)}</td>
                 </tr>
               ))}
-              {recent.length === 0 && <tr><td className="p-6 text-center text-muted">No orders yet.</td></tr>}
+              {recent.length === 0 && <tr><td colSpan={5} className="p-6 text-center text-muted">No orders yet.</td></tr>}
             </tbody>
           </table>
         </section>
@@ -67,7 +67,7 @@ export default async function Dashboard() {
           <h2 className="mb-4 font-serif text-2xl">Low stock</h2>
           <ul className="divide-y divide-line border border-line bg-white text-sm">
             {lowStock.map((p) => (
-              <li key={p.slug} className="flex justify-between p-3">
+              <li key={p.slug} className="flex justify-between gap-4 p-3">
                 <Link href={`/admin/products/${p._id.toHexString()}`} className="hover:underline">{p.name}</Link>
                 <span className={p.stock === 0 ? "text-red-700" : "text-muted"}>{p.stock}</span>
               </li>

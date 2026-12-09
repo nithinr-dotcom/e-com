@@ -14,7 +14,7 @@ export function ProductForm({ product }: { product?: Product }) {
   const p = product;
 
   return (
-    <form onSubmit={keepFormSubmit(action)} className="max-w-3xl space-y-6">
+    <form onSubmit={keepFormSubmit(action)} className="max-w-3xl space-y-6 pb-20 sm:pb-0">
       {p && <input type="hidden" name="id" value={p.id} />}
 
       <div className="grid gap-4 sm:grid-cols-2">
@@ -49,15 +49,15 @@ export function ProductForm({ product }: { product?: Product }) {
 
       <label className={label}>Image URL<input name="image" defaultValue={p?.image} placeholder="/products/name.jpg or https://…" className={input} /></label>
 
-      <div className="flex flex-wrap gap-6 text-sm">
-        <label className="flex items-center gap-2"><input type="checkbox" name="active" defaultChecked={p?.active ?? true} /> Visible in store</label>
-        <label className="flex items-center gap-2"><input type="checkbox" name="bestseller" defaultChecked={p?.bestseller} /> Bestseller</label>
-        <label className="flex items-center gap-2"><input type="checkbox" name="isNew" defaultChecked={p?.isNew} /> New arrival</label>
+      <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
+        <label className="flex min-h-11 items-center gap-2"><input type="checkbox" name="active" defaultChecked={p?.active ?? true} /> Visible in store</label>
+        <label className="flex min-h-11 items-center gap-2"><input type="checkbox" name="bestseller" defaultChecked={p?.bestseller} /> Bestseller</label>
+        <label className="flex min-h-11 items-center gap-2"><input type="checkbox" name="isNew" defaultChecked={p?.isNew} /> New arrival</label>
       </div>
 
       {state?.error && <p role="alert" className="text-sm text-red-700">{state.error}</p>}
-      <div className="flex gap-3">
-        <button type="submit" disabled={pending} className="btn btn-dark disabled:opacity-60">
+      <div className="pb-safe fixed inset-x-0 bottom-0 z-10 flex gap-3 border-t border-line bg-ivory/95 px-4 pt-3 backdrop-blur sm:static sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
+        <button type="submit" disabled={pending} className="btn btn-dark flex-1 disabled:opacity-60 sm:flex-none">
           {pending ? "Saving…" : p ? "Save changes" : "Create product"}
         </button>
         <Link href="/admin/products" className="btn btn-outline">Cancel</Link>

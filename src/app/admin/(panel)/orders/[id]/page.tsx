@@ -21,17 +21,17 @@ export default async function OrderDetailPage({ params }: PageProps<"/admin/orde
     <>
       <Link href="/admin/orders" className="text-xs uppercase tracking-[0.12em] text-muted hover:text-ink">← Orders</Link>
       <PageTitle action={<StatusBadge status={o.status} />}>Order {o.number}</PageTitle>
-      <div className="grid gap-8 xl:grid-cols-[2fr_1fr]">
+      <div className="grid gap-6 lg:grid-cols-[2fr_1fr] lg:gap-8">
         <div className="space-y-6">
-          <section className="border border-line bg-white p-6">
+          <section className="border border-line bg-white p-5 sm:p-6">
             <h2 className="font-serif text-2xl">Items</h2>
             <table className="mt-4 w-full text-sm">
               <tbody className="divide-y divide-line">
                 {o.items.map((i) => (
                   <tr key={`${i.slug}-${i.optionValue}`}>
-                    <td className="py-2">{i.name}{i.optionValue && <span className="text-muted"> · {i.optionName}: {i.optionValue}</span>}</td>
-                    <td className="py-2 text-muted">{formatPrice(i.price)} × {i.qty}</td>
-                    <td className="py-2 text-right">{formatPrice(i.price * i.qty)}</td>
+                    <td className="py-2 pr-3">{i.name}{i.optionValue && <span className="text-muted"> · {i.optionName}: {i.optionValue}</span>}<span className="block text-xs text-muted sm:hidden">{formatPrice(i.price)} × {i.qty}</span></td>
+                    <td className="hidden whitespace-nowrap py-2 pr-3 text-muted sm:table-cell">{formatPrice(i.price)} × {i.qty}</td>
+                    <td className="whitespace-nowrap py-2 text-right align-top">{formatPrice(i.price * i.qty)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -44,24 +44,24 @@ export default async function OrderDetailPage({ params }: PageProps<"/admin/orde
             </dl>
           </section>
           <section className="grid gap-6 sm:grid-cols-2">
-            <div className="border border-line bg-white p-6 text-sm leading-relaxed">
+            <div className="break-words border border-line bg-white p-5 text-sm leading-relaxed sm:p-6">
               <h2 className="mb-3 font-serif text-2xl">Customer</h2>
               {o.customer.name}<br />
               <a href={`tel:${o.customer.phone}`} className="underline">{o.customer.phone}</a><br />
               <a href={`mailto:${o.customer.email}`} className="underline">{o.customer.email}</a>
             </div>
-            <div className="border border-line bg-white p-6 text-sm leading-relaxed">
+            <div className="border border-line bg-white p-5 text-sm leading-relaxed sm:p-6">
               <h2 className="mb-3 font-serif text-2xl">Ship to</h2>
               {o.address.line1}<br />
               {o.address.line2 && <>{o.address.line2}<br /></>}
               {o.address.city}, {o.address.state} {o.address.pincode}
             </div>
           </section>
-          <section className="border border-line bg-white p-6 text-sm">
+          <section className="border border-line bg-white p-5 text-sm sm:p-6">
             <h2 className="mb-3 font-serif text-2xl">Payment</h2>
             <p>{o.paymentMethod === "cod" ? "Cash on delivery" : "Razorpay"}</p>
             {o.razorpay && (
-              <p className="mt-1 font-mono text-xs text-muted">
+              <p className="mt-1 break-all font-mono text-xs text-muted">
                 order {o.razorpay.orderId}{o.razorpay.paymentId && <> · payment {o.razorpay.paymentId}</>}
               </p>
             )}
@@ -69,7 +69,7 @@ export default async function OrderDetailPage({ params }: PageProps<"/admin/orde
             {o.stockIssue && <p className="mt-2 text-red-700">Some items were out of stock when this order was confirmed. Check inventory.</p>}
           </section>
         </div>
-        <aside className="h-fit border border-line bg-white p-6">
+        <aside className="order-first h-fit border border-line bg-white p-5 sm:p-6 lg:sticky lg:top-8 lg:order-none">
           <OrderUpdateForm
             id={o._id.toHexString()}
             status={o.status}

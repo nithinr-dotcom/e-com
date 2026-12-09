@@ -17,9 +17,9 @@ const testimonials = [
 
 function SectionHead({ eyebrow, title, link }: { eyebrow: string; title: string; link?: { href: string; label: string } }) {
   return (
-    <div className="mb-10 flex flex-col items-center text-center">
+    <div className="mb-8 flex flex-col items-center text-center sm:mb-10">
       <p className="eyebrow">{eyebrow}</p>
-      <h2 className="mt-3 font-serif text-4xl font-normal sm:text-5xl">{title}</h2>
+      <h2 className="mt-3 font-serif text-[2.1rem] font-normal leading-tight sm:text-5xl">{title}</h2>
       {link && (
         <Link href={link.href} className="link-u link-u-on mt-5 text-[0.7rem] uppercase tracking-[0.2em]">
           {link.label}
@@ -54,7 +54,10 @@ export default async function Home() {
         <div className="lg:absolute lg:inset-0 lg:flex lg:items-center">
           <div className="mx-auto w-full max-w-[90rem] px-5 pb-12 pt-8 sm:px-8 lg:py-0">
             <div className="fade-up max-w-xl">
-              <p className="eyebrow">Anti-tarnish · Hypoallergenic · 18K gold plated</p>
+              <p className="eyebrow">
+                <span className="whitespace-nowrap">Anti-tarnish ·</span> <span className="whitespace-nowrap">Hypoallergenic ·</span>{" "}
+                <span className="whitespace-nowrap">18K gold plated</span>
+              </p>
               <h1 className="mt-4 font-serif text-[3rem] font-normal leading-[0.98] sm:text-7xl lg:mt-5 lg:text-[5.6rem]">
                 Gold that stays.
                 <br />
@@ -64,7 +67,9 @@ export default async function Home() {
                 Demi-fine jewellery you can shower, sweat and sleep in. Kind to sensitive skin, finished in rich 18K gold.
               </p>
               <div className="mt-8 flex flex-wrap gap-3 lg:mt-9">
-                <Link href="/shop" className="btn btn-dark max-sm:flex-1">Shop the collection</Link>
+                <Link href="/shop" className="btn btn-dark max-sm:flex-1">
+                  Shop <span className="max-sm:hidden">the collection</span><span className="sm:hidden">now</span>
+                </Link>
                 <Link href="/shop?edit=bestsellers" className="btn btn-outline max-sm:flex-1 lg:bg-ivory/40 lg:backdrop-blur-sm">Bestsellers</Link>
               </div>
             </div>
@@ -89,7 +94,7 @@ export default async function Home() {
       </section>
 
       {/* Categories */}
-      <section className="reveal mx-auto max-w-[90rem] px-5 pt-24 sm:px-8">
+      <section className="reveal mx-auto max-w-[90rem] px-5 pt-16 sm:px-8 sm:pt-24">
         <SectionHead eyebrow="Shop by category" title="Find your everyday piece" />
         <ul className="no-scrollbar -mx-5 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-5 sm:px-0 lg:grid-cols-5">
           {categories.map((c) => {
@@ -118,7 +123,7 @@ export default async function Home() {
       </section>
 
       {/* Edits carousel */}
-      <section className="reveal mx-auto max-w-[90rem] px-5 pt-28 sm:px-8">
+      <section className="reveal mx-auto max-w-[90rem] px-5 pt-20 sm:px-8 sm:pt-28">
         <div className="mb-2 text-center">
           <p className="eyebrow">Most loved</p>
         </div>
@@ -132,12 +137,12 @@ export default async function Home() {
       </section>
 
       {/* Editorial split */}
-      <section className="reveal mt-28 bg-cream">
+      <section className="reveal mt-20 bg-cream sm:mt-28">
         <div className="mx-auto grid max-w-[90rem] lg:grid-cols-2">
-          <div className="relative aspect-[4/5] lg:aspect-auto lg:min-h-[720px]">
+          <div className="relative aspect-[4/5] sm:aspect-[4/3] lg:aspect-auto lg:min-h-[720px]">
             <Image src="/renders/editorial.webp" alt="Emerald solitaire ring resting on a zircon tennis bracelet" fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
           </div>
-          <div className="flex flex-col justify-center px-6 py-16 sm:px-12 lg:px-20">
+          <div className="flex flex-col justify-center px-5 py-14 sm:px-12 sm:py-16 lg:px-20">
             <p className="eyebrow">Why it doesn&apos;t tarnish</p>
             <h2 className="mt-4 font-serif text-4xl font-normal leading-[1.05] sm:text-6xl">
               Made to be <em className="text-gold-dark">lived in</em>.
@@ -151,7 +156,7 @@ export default async function Home() {
                 ["02", "18K gold plating", "A thick layer of real 18K gold for a warm, rich colour."],
                 ["03", "Anti-tarnish seal", "A clear coat that locks the gold in against water and sweat."],
               ].map(([n, title, text]) => (
-                <li key={n} className="flex gap-6 py-5">
+                <li key={n} className="flex gap-4 py-5 sm:gap-6">
                   <span className="font-serif text-xl text-gold-dark">{n}</span>
                   <div>
                     <h3 className="font-serif text-2xl">{title}</h3>
@@ -168,7 +173,7 @@ export default async function Home() {
       </section>
 
       {/* Gift edit: image and copy side by side */}
-      <section className="reveal mx-auto max-w-[90rem] px-5 pt-28 sm:px-8">
+      <section className="reveal mx-auto max-w-[90rem] px-5 pt-20 sm:px-8 sm:pt-28">
         <Link href="/shop?edit=gifts" className="group grid overflow-hidden bg-blush/50 lg:grid-cols-[1.4fr_1fr]">
           <div className="relative aspect-[4/3] overflow-hidden">
             <Image
@@ -179,7 +184,7 @@ export default async function Home() {
               className="object-cover transition-transform duration-[1.6s] ease-[var(--ease-lux)] group-hover:scale-[1.04]"
             />
           </div>
-          <div className="flex flex-col justify-center px-7 py-12 sm:px-12 lg:px-14">
+          <div className="flex flex-col justify-center px-5 py-10 sm:px-12 sm:py-12 lg:px-14">
             <p className="eyebrow">The gift edit</p>
             <h2 className="mt-4 font-serif text-4xl font-normal leading-[1.05] sm:text-6xl">
               Little boxes <em className="text-gold-dark">of glow</em>
@@ -187,17 +192,17 @@ export default async function Home() {
             <p className="mt-5 max-w-sm leading-relaxed text-muted">
               Every piece arrives gift-ready in our signature box with a care pouch. Thoughtful gifts, all under ₹1,500.
             </p>
-            <span className="btn btn-dark mt-9 self-start">Shop gifts</span>
+            <span className="btn btn-dark mt-8 self-start max-sm:self-stretch sm:mt-9">Shop gifts</span>
           </div>
         </Link>
       </section>
 
       {/* Testimonials */}
-      <section className="reveal mx-auto max-w-[90rem] px-5 pt-28 sm:px-8">
+      <section className="reveal mx-auto max-w-[90rem] px-5 pt-20 sm:px-8 sm:pt-28">
         <SectionHead eyebrow="From our community" title="Worn every day, loved for years" />
         <ul className="grid gap-px bg-line md:grid-cols-3">
           {testimonials.map((t, i) => (
-            <li key={i} className="flex flex-col bg-ivory px-6 py-10 text-center md:px-10">
+            <li key={i} className="flex flex-col bg-ivory px-5 py-9 text-center sm:px-6 sm:py-10 lg:px-10">
               <p className="flex justify-center gap-1 text-gold-dark" aria-label="5 out of 5 stars">
                 {Array.from({ length: 5 }, (_, n) => (
                   <svg key={n} viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-current" aria-hidden>
@@ -205,7 +210,7 @@ export default async function Home() {
                   </svg>
                 ))}
               </p>
-              <blockquote className="mt-6 flex-1 font-serif text-2xl leading-snug">“{t.quote}”</blockquote>
+              <blockquote className="mt-6 flex-1 font-serif text-[1.35rem] leading-snug sm:text-2xl">“{t.quote}”</blockquote>
               <p className="mt-8 text-[0.68rem] uppercase tracking-[0.18em] text-muted">
                 {t.name} · {t.piece}
               </p>
@@ -215,7 +220,7 @@ export default async function Home() {
       </section>
 
       {/* Social gallery */}
-      <section className="reveal mx-auto max-w-[90rem] px-5 pt-28 sm:px-8">
+      <section className="reveal mx-auto max-w-[90rem] px-5 pt-20 sm:px-8 sm:pt-28">
         <SectionHead eyebrow="#JorzzAura" title="Styled by you" link={{ href: "https://instagram.com/", label: "Follow on Instagram" }} />
         <ul className="grid grid-cols-3 gap-1.5 sm:gap-3 lg:grid-cols-6">
           {gallery.map((p, i) => (

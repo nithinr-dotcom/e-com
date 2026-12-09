@@ -11,18 +11,24 @@ export function Gallery({ slides, label }: { slides: React.ReactNode[]; label: s
   const [zoom, setZoom] = useState<{ x: number; y: number } | null>(null);
   const track = useRef<HTMLDivElement>(null);
 
+  // Slides are full width on phones and peek at the next one on tablets
+  const step = () => {
+    const el = track.current;
+    const first = el?.firstElementChild as HTMLElement | null;
+    return first ? first.offsetWidth + parseFloat(getComputedStyle(el!).columnGap || "0") : 1;
+  };
   const onScroll = () => {
     const el = track.current;
-    if (el) setI(Math.round(el.scrollLeft / el.clientWidth));
+    if (el) setI(Math.min(slides.length - 1, Math.round(el.scrollLeft / step())));
   };
 
   return (
     <div>
       {/* Mobile slider */}
       <div className="relative -mx-5 sm:-mx-8 lg:hidden">
-        <div ref={track} onScroll={onScroll} className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto" aria-label={`${label} images`}>
+        <div ref={track} onScroll={onScroll} className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain sm:scroll-px-8 sm:gap-3 sm:px-8" aria-label={`${label} images`}>
           {slides.map((s, n) => (
-            <div key={n} className="relative aspect-[4/5] w-full shrink-0 snap-center bg-cream">
+            <div key={n} className="relative aspect-[4/5] w-full shrink-0 snap-center bg-cream sm:w-[58%] sm:snap-start md:w-[48%]">
               {s}
             </div>
           ))}
@@ -34,9 +40,11 @@ export function Gallery({ slides, label }: { slides: React.ReactNode[]; label: s
                 key={n}
                 type="button"
                 aria-label={`Show image ${n + 1}`}
-                onClick={() => track.current?.scrollTo({ left: n * track.current.clientWidth, behavior: "smooth" })}
-                className={`h-1.5 rounded-full transition-all duration-500 ${i === n ? "w-6 bg-ink" : "w-1.5 bg-ink/30"}`}
-              />
+                onClick={() => track.current?.scrollTo({ left: n * step(), behavior: "smooth" })}
+                className="flex h-6 items-center"
+              >
+                <span className={`block h-1.5 rounded-full transition-all duration-500 ${i === n ? "w-6 bg-ink" : "w-1.5 bg-ink/30"}`} />
+              </button>
             ))}
           </div>
         )}
@@ -78,7 +86,7 @@ export function Gallery({ slides, label }: { slides: React.ReactNode[]; label: s
               {s}
             </div>
           ))}
-          <span className="pointer-events-none absolute bottom-4 right-4 bg-ivory/80 px-2.5 py-1 text-[0.62rem] uppercase tracking-[0.18em] text-muted">
+          <span className="pointer-events-none absolute bottom-4 right-4 hidden bg-ivory/80 pointer-fine:block px-2.5 py-1 text-[0.62rem] uppercase tracking-[0.18em] text-muted">
             Hover to zoom
           </span>
         </div>

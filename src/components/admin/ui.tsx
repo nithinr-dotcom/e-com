@@ -11,7 +11,7 @@ const statusStyle: Record<OrderStatus, string> = {
 
 export function StatusBadge({ status }: { status: OrderStatus }) {
   return (
-    <span className={`inline-block px-2 py-0.5 text-[0.7rem] uppercase tracking-[0.08em] ${statusStyle[status]}`}>
+    <span className={`inline-block whitespace-nowrap px-2 py-0.5 text-[0.7rem] uppercase tracking-[0.08em] ${statusStyle[status]}`}>
       {status.replace("_", " ")}
     </span>
   );
@@ -29,8 +29,8 @@ export function formatDate(d: Date) {
 
 export function PageTitle({ children, action }: { children: React.ReactNode; action?: React.ReactNode }) {
   return (
-    <div className="mb-8 flex items-center justify-between gap-4">
-      <h1 className="font-serif text-4xl">{children}</h1>
+    <div className="mb-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-3 sm:mb-8">
+      <h1 className="min-w-0 break-words font-serif text-3xl sm:text-4xl">{children}</h1>
       {action}
     </div>
   );

@@ -35,39 +35,49 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin/ord
   return (
     <>
       <PageTitle>Orders</PageTitle>
-      <div className="mb-6 flex flex-wrap items-center gap-2">
+      <div className="mb-6 flex flex-col-reverse gap-3 lg:flex-row lg:items-center">
+        <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
         {filters.map((f) => (
           <Link
             key={f.key}
             href={f.key === "all" ? "/admin/orders" : `/admin/orders?status=${f.key}`}
-            className={`border px-3 py-1.5 text-xs uppercase tracking-[0.12em] ${f.key === filter.key ? "border-ink bg-ink text-ivory" : "border-line bg-white"}`}
+            className={`shrink-0 border px-3 py-2 text-xs uppercase tracking-[0.12em] ${f.key === filter.key ? "border-ink bg-ink text-ivory" : "border-line bg-white"}`}
           >
             {f.label}
           </Link>
         ))}
-        <form className="ml-auto">
+        </div>
+        <form className="lg:ml-auto">
           {filter.key !== "all" && <input type="hidden" name="status" value={filter.key} />}
-          <input name="q" defaultValue={q} placeholder="Search no., name, phone, email" aria-label="Search orders" className="w-64 border border-line bg-white px-3 py-1.5 text-sm" />
+          <input name="q" type="search" enterKeyHint="search" defaultValue={q} placeholder="Search no., name, phone, email" aria-label="Search orders" className="w-full border border-line bg-white px-3 py-2 text-sm lg:w-72" />
         </form>
       </div>
-      <table className="w-full border border-line bg-white text-sm">
+      <div className="-mx-4 overflow-x-auto sm:mx-0">
+      <table className="w-full border-y border-line bg-white text-sm sm:border">
         <thead className="bg-cream text-left text-xs uppercase tracking-[0.1em] text-muted">
-          <tr><th className="p-3">Order</th><th className="p-3">Date</th><th className="p-3">Customer</th><th className="p-3">Payment</th><th className="p-3">Status</th><th className="p-3 text-right">Total</th></tr>
+          <tr><th className="p-3">Order</th><th className="hidden p-3 md:table-cell">Date</th><th className="p-3">Customer</th><th className="hidden p-3 lg:table-cell">Payment</th><th className="hidden p-3 sm:table-cell">Status</th><th className="p-3 text-right">Total</th></tr>
         </thead>
         <tbody className="divide-y divide-line">
           {list.map((o) => (
             <tr key={o.publicId} className="hover:bg-ivory">
-              <td className="p-3"><Link href={`/admin/orders/${o._id.toHexString()}`} className="font-medium hover:underline">{o.number}</Link></td>
-              <td className="p-3 text-muted">{formatDate(o.createdAt)}</td>
+              <td className="p-3 align-top">
+                <Link href={`/admin/orders/${o._id.toHexString()}`} className="font-medium hover:underline">{o.number}</Link>
+                <span className="block text-xs text-muted md:hidden">{formatDate(o.createdAt)}</span>
+              </td>
+              <td className="hidden p-3 text-muted md:table-cell">{formatDate(o.createdAt)}</td>
               <td className="p-3">{o.customer.name}<span className="block text-xs text-muted">{o.customer.phone}</span></td>
-              <td className="p-3 uppercase text-xs">{o.paymentMethod === "cod" ? "COD" : "Online"}</td>
-              <td className="p-3"><StatusBadge status={o.status} />{o.stockIssue && <span className="ml-2 text-xs text-red-700">stock issue</span>}</td>
-              <td className="p-3 text-right">{formatPrice(o.total)}</td>
+              <td className="hidden p-3 text-xs uppercase lg:table-cell">{o.paymentMethod === "cod" ? "COD" : "Online"}</td>
+              <td className="hidden p-3 sm:table-cell"><StatusBadge status={o.status} />{o.stockIssue && <span className="ml-2 text-xs text-red-700">stock issue</span>}</td>
+              <td className="whitespace-nowrap p-3 text-right align-top">
+                {formatPrice(o.total)}
+                <span className="mt-1 block sm:hidden"><StatusBadge status={o.status} /></span>
+              </td>
             </tr>
           ))}
           {list.length === 0 && <tr><td colSpan={6} className="p-8 text-center text-muted">No orders found.</td></tr>}
         </tbody>
       </table>
+      </div>
     </>
   );
 }

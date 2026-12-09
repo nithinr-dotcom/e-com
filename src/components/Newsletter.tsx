@@ -22,11 +22,13 @@ export function Newsletter() {
       <input
         id="nl-email"
         type="email"
+        autoComplete="email"
+        enterKeyHint="go"
         required
         placeholder="Your email address"
         className="min-w-0 flex-1 bg-transparent py-3 text-base outline-none placeholder:text-muted"
       />
-      <button type="submit" className="link-u py-3 pl-4 text-[0.72rem] uppercase tracking-[0.2em]">
+      <button type="submit" className="link-u shrink-0 py-3 pl-4 text-[0.72rem] uppercase tracking-[0.2em]">
         Subscribe
       </button>
     </form>

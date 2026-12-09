@@ -42,12 +42,23 @@ export function AddToCart({ slug, name, price, stock, art, option }: Props) {
     return () => cancelAnimationFrame(id);
   }, []);
 
-  // Show the sticky bar once the main button scrolls out of view.
+  // Show the sticky bar once the main button scrolls out of view, and get it
+  // out of the way again when the footer arrives so it never covers it.
   useEffect(() => {
     const el = main.current;
     if (!el) return;
-    const io = new IntersectionObserver(([e]) => setShowBar(!e.isIntersecting && e.boundingClientRect.top < 0));
+    let past = false;
+    let atFooter = false;
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (e.target === el) past = !e.isIntersecting && e.boundingClientRect.top < 0;
+        else atFooter = e.isIntersecting;
+      }
+      setShowBar(past && !atFooter);
+    });
     io.observe(el);
+    const footer = document.querySelector("footer");
+    if (footer) io.observe(footer);
     return () => io.disconnect();
   }, []);
 
@@ -91,22 +102,22 @@ export function AddToCart({ slug, name, price, stock, art, option }: Props) {
         </button>
       ) : (
         <div className="flex gap-3">
-          <div className="flex items-center border border-line">
-            <button type="button" className="px-3 py-3 disabled:opacity-30" onClick={() => setQty((q) => Math.max(1, q - 1))} disabled={qty <= 1} aria-label="Decrease quantity">
+          <div className="flex shrink-0 items-center border border-line">
+            <button type="button" className="h-full px-3 py-3 disabled:opacity-30" onClick={() => setQty((q) => Math.max(1, q - 1))} disabled={qty <= 1} aria-label="Decrease quantity">
               <Icon name="minus" className="h-3.5 w-3.5" />
             </button>
             <span className="w-7 text-center text-sm" aria-live="polite" aria-label={`Quantity ${qty}`}>{qty}</span>
-            <button type="button" className="px-3 py-3 disabled:opacity-30" onClick={() => setQty((q) => Math.min(max, q + 1))} disabled={qty >= max} aria-label="Increase quantity">
+            <button type="button" className="h-full px-3 py-3 disabled:opacity-30" onClick={() => setQty((q) => Math.min(max, q + 1))} disabled={qty >= max} aria-label="Increase quantity">
               <Icon name="plus" className="h-3.5 w-3.5" />
             </button>
           </div>
-          <button ref={main} type="button" className="btn btn-dark flex-1" onClick={add}>
+          <button ref={main} type="button" className="btn btn-dark min-w-0 flex-1 whitespace-nowrap" onClick={add}>
             {added ? (
               <>
                 <Icon name="check" className="h-4 w-4" /> Added to bag
               </>
             ) : (
-              <>Add to bag · {formatPrice(price * qty)}</>
+              <>Add to bag<span className="max-[379px]:hidden"> · {formatPrice(price * qty)}</span></>
             )}
           </button>
         </div>
@@ -129,7 +140,7 @@ export function AddToCart({ slug, name, price, stock, art, option }: Props) {
       {/* Sticky bar for small screens */}
       {!soldOut && (
         <div
-          className={`fixed inset-x-0 bottom-0 z-30 border-t border-line bg-ivory/95 px-4 py-3 backdrop-blur transition-transform duration-500 ease-[var(--ease-lux)] lg:hidden ${
+          className={`fixed inset-x-0 bottom-0 z-30 border-t border-line bg-ivory/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur sm:px-8 transition-transform duration-500 ease-[var(--ease-lux)] lg:hidden ${
             showBar ? "translate-y-0" : "translate-y-full"
           }`}
           aria-hidden={!showBar}
@@ -142,7 +153,7 @@ export function AddToCart({ slug, name, price, stock, art, option }: Props) {
                 {choice ? ` · ${option?.name} ${choice}` : ""}
               </p>
             </div>
-            <button type="button" className="btn btn-dark px-5" onClick={add} tabIndex={showBar ? 0 : -1}>
+            <button type="button" className="btn btn-dark shrink-0 px-5" onClick={add} tabIndex={showBar ? 0 : -1}>
               {added ? "Added" : "Add to bag"}
             </button>
           </div>

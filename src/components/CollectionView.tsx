@@ -137,22 +137,26 @@ export function CollectionView({
       </nav>
 
       {/* Toolbar sticks under the header while browsing */}
-      <div className="sticky top-16 z-20 -mx-5 mt-8 border-y border-line bg-ivory/95 px-5 backdrop-blur sm:-mx-8 sm:px-8">
+      <div className="sticky top-16 z-20 -mx-5 mt-6 border-y sm:mt-8 border-line bg-ivory/95 px-5 backdrop-blur sm:-mx-8 sm:px-8">
         <div className="flex h-14 items-center justify-between gap-4 text-[0.72rem] uppercase tracking-[0.16em]">
-          <button type="button" onClick={() => setDrawer(true)} className="flex items-center gap-2" aria-haspopup="dialog">
+          <button type="button" onClick={() => setDrawer(true)} className="-ml-2 flex h-11 items-center gap-2 px-2" aria-haspopup="dialog">
             <Icon name="filter" className="h-4 w-4" />
             Filter{filterCount ? ` (${filterCount})` : ""}
           </button>
-          <span className="hidden normal-case tracking-normal text-muted sm:inline" aria-live="polite">
+          <span className="normal-case tracking-normal text-muted" aria-live="polite">
             {list.length} {list.length === 1 ? "piece" : "pieces"}
           </span>
           <div className="flex items-center gap-4">
-            <label className="flex items-center gap-2">
+            <label className="relative flex h-11 items-center gap-2 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-gold">
               <span className="hidden sm:inline">Sort</span>
+              <span className="flex items-center gap-1.5 text-ink" aria-hidden>
+                <span className="max-w-[9.5rem] truncate">{sorts[state.sort]}</span>
+                <Icon name="chevron" className="h-3.5 w-3.5 shrink-0" />
+              </span>
               <select
                 value={state.sort}
                 onChange={(e) => set({ sort: e.target.value as SortKey })}
-                className="cursor-pointer bg-transparent py-2 text-[0.72rem] uppercase tracking-[0.12em] outline-none"
+                className="absolute inset-0 cursor-pointer text-base opacity-0"
                 aria-label="Sort by"
               >
                 {Object.entries(sorts).map(([k, label]) => (
@@ -181,18 +185,18 @@ export function CollectionView({
       {chips.length > 0 && (
         <div className="mt-5 flex flex-wrap items-center gap-2">
           {chips.map((c) => (
-            <button key={c.label} type="button" onClick={c.clear} className="flex items-center gap-2 bg-cream px-3 py-1.5 text-xs transition-colors hover:bg-blush" aria-label={`Remove filter ${c.label}`}>
+            <button key={c.label} type="button" onClick={c.clear} className="flex min-h-9 items-center gap-2 bg-cream px-3 py-1.5 text-xs transition-colors hover:bg-blush" aria-label={`Remove filter ${c.label}`}>
               {c.label}
               <Icon name="close" className="h-3 w-3" />
             </button>
           ))}
-          <button type="button" onClick={() => set({ edit: undefined, stone: [], price: undefined, instock: false })} className="ml-2 text-xs underline underline-offset-4">
+          <button type="button" onClick={() => set({ edit: undefined, stone: [], price: undefined, instock: false })} className="ml-2 min-h-9 px-1 text-xs underline underline-offset-4">
             Clear all
           </button>
         </div>
       )}
 
-      <div className="mt-10">
+      <div className="mt-8 sm:mt-10">
         {list.length ? (
           <ProductGrid products={list} cols={cols} />
         ) : (
@@ -209,34 +213,34 @@ export function CollectionView({
       {drawer && (
         <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="Filters">
           <div className="overlay-in absolute inset-0 bg-ink/40" onClick={() => setDrawer(false)} />
-          <aside className="drawer-r absolute inset-y-0 right-0 flex w-full max-w-sm flex-col bg-ivory">
-            <div className="flex items-center justify-between border-b border-line px-6 py-5">
+          <aside className="drawer-r absolute inset-y-0 right-0 flex w-full flex-col bg-ivory sm:max-w-sm">
+            <div className="flex items-center justify-between border-b border-line px-5 py-4 sm:px-6 sm:py-5">
               <h2 className="font-serif text-2xl">Filter</h2>
-              <button type="button" onClick={() => setDrawer(false)} aria-label="Close filters" className="-mr-1 p-1" autoFocus>
+              <button type="button" onClick={() => setDrawer(false)} aria-label="Close filters" className="-mr-2 p-2" autoFocus>
                 <Icon name="close" className="h-6 w-6" />
               </button>
             </div>
-            <div className="flex-1 space-y-8 overflow-y-auto px-6 py-6 text-sm">
+            <div className="flex-1 space-y-7 overflow-y-auto overscroll-contain px-5 py-6 text-sm sm:px-6">
               <fieldset>
-                <legend className="eyebrow mb-4">Edit</legend>
-                <div className="space-y-3">
+                <legend className="eyebrow mb-2">Edit</legend>
+                <div>
                   {Object.entries(editLabels).map(([k, label]) => (
-                    <label key={k} className="flex cursor-pointer items-center gap-3">
+                    <label key={k} className="flex min-h-11 cursor-pointer items-center gap-3">
                       <input type="radio" name="edit" className={check} checked={state.edit === k} onChange={() => set({ edit: k })} />
                       {label}
                     </label>
                   ))}
-                  <label className="flex cursor-pointer items-center gap-3">
+                  <label className="flex min-h-11 cursor-pointer items-center gap-3">
                     <input type="radio" name="edit" className={check} checked={!state.edit} onChange={() => set({ edit: undefined })} />
                     Everything
                   </label>
                 </div>
               </fieldset>
               <fieldset>
-                <legend className="eyebrow mb-4">Stone</legend>
-                <div className="space-y-3">
+                <legend className="eyebrow mb-2">Stone</legend>
+                <div>
                   {stones.map((s) => (
-                    <label key={s.key} className="flex cursor-pointer items-center gap-3">
+                    <label key={s.key} className="flex min-h-11 cursor-pointer items-center gap-3">
                       <input
                         type="checkbox"
                         className={check}
@@ -250,29 +254,29 @@ export function CollectionView({
                 </div>
               </fieldset>
               <fieldset>
-                <legend className="eyebrow mb-4">Price</legend>
-                <div className="space-y-3">
+                <legend className="eyebrow mb-2">Price</legend>
+                <div>
                   {prices.map((p) => (
-                    <label key={p.key} className="flex cursor-pointer items-center gap-3">
+                    <label key={p.key} className="flex min-h-11 cursor-pointer items-center gap-3">
                       <input type="radio" name="price" className={check} checked={state.price === p.key} onChange={() => set({ price: p.key })} />
                       {p.label}
                     </label>
                   ))}
-                  <label className="flex cursor-pointer items-center gap-3">
+                  <label className="flex min-h-11 cursor-pointer items-center gap-3">
                     <input type="radio" name="price" className={check} checked={!state.price} onChange={() => set({ price: undefined })} />
                     Any price
                   </label>
                 </div>
               </fieldset>
               <fieldset>
-                <legend className="eyebrow mb-4">Availability</legend>
-                <label className="flex cursor-pointer items-center gap-3">
+                <legend className="eyebrow mb-2">Availability</legend>
+                <label className="flex min-h-11 cursor-pointer items-center gap-3">
                   <input type="checkbox" className={check} checked={state.instock} onChange={(e) => set({ instock: e.target.checked })} />
                   In stock only
                 </label>
               </fieldset>
             </div>
-            <div className="flex gap-3 border-t border-line px-6 py-5">
+            <div className="pb-safe flex gap-3 border-t border-line px-5 pt-4 sm:px-6">
               <button type="button" onClick={() => set({ edit: undefined, stone: [], price: undefined, instock: false })} className="btn btn-outline flex-1 px-3">
                 Clear
               </button>

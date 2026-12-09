@@ -21,6 +21,33 @@
 
 html {
   scroll-behavior: smooth;
+  /* Anchor jumps land below the sticky header */
+  scroll-padding-top: 5rem;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Even line lengths in headings, no lone last words in body copy */
+h1, h2, h3, .eyebrow {
+  text-wrap: balance;
+}
+p, li, blockquote {
+  text-wrap: pretty;
+}
+
+/* iOS Safari zooms the page into any field under 16px: bump the small ones on touch screens */
+@media (pointer: coarse) {
+  :is(input, select, textarea):is(.text-xs, .text-sm) {
+    font-size: 1rem;
+  }
+}
+
+button,
+a,
+summary,
+label {
+  touch-action: manipulation;
 }
 
 body {
@@ -51,6 +78,13 @@ body {
   letter-spacing: 0.18em;
   text-transform: uppercase;
   transition: background-color 0.35s var(--ease-lux), color 0.35s var(--ease-lux), border-color 0.35s var(--ease-lux);
+}
+/* Tighter buttons on phones so labels stay on one line */
+@media (max-width: 639px) {
+  .btn {
+    padding: 0.9rem 1.25rem;
+    letter-spacing: 0.14em;
+  }
 }
 .btn-dark {
   background: var(--color-ink);
@@ -90,6 +124,11 @@ body {
 }
 .link-u-on {
   background-size: 100% 1px;
+}
+
+/* Fixed bars and drawers clear the home indicator on notched phones */
+.pb-safe {
+  padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
 }
 
 .no-scrollbar {

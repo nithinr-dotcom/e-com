@@ -27,8 +27,8 @@ async function OrderDetails({ params }: { params: Promise<{ id: string }> }) {
   return (
     <>
       <p className="eyebrow">Order {order.number}</p>
-      <h1 className="mt-3 font-serif text-5xl">Thank you, {order.customer.name.split(" ")[0]}</h1>
-      <p className="mt-4 text-muted">
+      <h1 className="mt-3 font-serif text-4xl sm:text-5xl">Thank you, {order.customer.name.split(" ")[0]}</h1>
+      <p className="mt-4 break-words text-muted">
         Status: <strong className="text-ink">{statusText[order.status]}</strong>. A confirmation will be sent
         to {order.customer.email}.
       </p>
@@ -38,8 +38,8 @@ async function OrderDetails({ params }: { params: Promise<{ id: string }> }) {
         </p>
       )}
 
-      <div className="mt-10 grid gap-8 md:grid-cols-2">
-        <section className="bg-cream p-6">
+      <div className="mt-8 grid gap-5 sm:mt-10 md:grid-cols-2 md:gap-8">
+        <section className="bg-cream p-5 sm:p-6">
           <h2 className="font-serif text-2xl">Items</h2>
           <ul className="mt-4 space-y-3 text-sm">
             {order.items.map((i) => (
@@ -58,7 +58,7 @@ async function OrderDetails({ params }: { params: Promise<{ id: string }> }) {
             <div className="flex justify-between font-medium"><dt>Total</dt><dd>{formatPrice(order.total)}</dd></div>
           </dl>
         </section>
-        <section className="border border-line p-6 text-sm leading-relaxed">
+        <section className="border border-line p-5 text-sm leading-relaxed sm:p-6">
           <h2 className="font-serif text-2xl">Delivering to</h2>
           <p className="mt-4">
             {order.customer.name}<br />
@@ -69,14 +69,14 @@ async function OrderDetails({ params }: { params: Promise<{ id: string }> }) {
           </p>
         </section>
       </div>
-      <Link href="/shop" className="btn btn-outline mt-10">Continue shopping</Link>
+      <Link href="/shop" className="btn btn-outline mt-8 max-sm:w-full sm:mt-10">Continue shopping</Link>
     </>
   );
 }
 
 export default function OrderPage({ params }: PageProps<"/orders/[id]">) {
   return (
-    <div className="mx-auto max-w-4xl px-4 py-14 sm:px-6">
+    <div className="mx-auto max-w-4xl px-5 pb-10 pt-8 sm:px-6 sm:pt-14">
       <Suspense fallback={<p className="text-muted">Loading your order…</p>}>
         <OrderDetails params={params} />
       </Suspense>

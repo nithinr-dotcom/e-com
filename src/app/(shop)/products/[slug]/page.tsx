@@ -43,7 +43,7 @@ function Accordion({ title, children, open = false }: { title: string; children:
 function ProductSkeleton() {
   return (
     <div className="mx-auto grid max-w-[90rem] gap-8 px-5 pt-14 sm:px-8 lg:grid-cols-[1.25fr_1fr] lg:gap-16">
-      <div className="aspect-[4/5] animate-pulse bg-cream" />
+      <div className="-mx-5 aspect-[4/5] animate-pulse bg-cream sm:mx-0 sm:aspect-[5/3] lg:aspect-[4/5]" />
       <div className="space-y-4 pt-4">
         <div className="h-10 w-3/4 animate-pulse bg-cream" />
         <div className="h-6 w-1/4 animate-pulse bg-cream" />
@@ -95,23 +95,23 @@ async function ProductDetails({ params }: { params: PageProps<"/products/[slug]"
     <div className="mx-auto max-w-[90rem] px-5 pb-10 pt-6 sm:px-8">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
-      <nav aria-label="Breadcrumb" className="mb-6 text-[0.68rem] uppercase tracking-[0.16em] text-muted">
-        <Link href="/" className="hover:text-ink">Home</Link>
+      <nav aria-label="Breadcrumb" className="mb-4 text-[0.68rem] uppercase tracking-[0.16em] text-muted sm:mb-6">
+        <Link href="/" className="inline-block py-1 hover:text-ink">Home</Link>
         <span className="mx-2">/</span>
-        <Link href={`/collections/${category.slug}`} className="hover:text-ink">{category.name}</Link>
+        <Link href={`/collections/${category.slug}`} className="inline-block py-1 hover:text-ink">{category.name}</Link>
         <span className="mx-2 hidden sm:inline">/</span>
         <span className="hidden text-ink sm:inline">{product.name}</span>
       </nav>
 
-      <div className="grid gap-8 lg:grid-cols-[1.25fr_1fr] lg:gap-16 xl:gap-24">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-7 sm:gap-10 lg:grid-cols-[1.25fr_1fr] lg:gap-12 xl:gap-24">
         <Gallery slides={slides} label={product.name} />
 
-        <div className="lg:sticky lg:top-24 lg:self-start lg:pt-4">
+        <div className="mx-auto w-full max-w-2xl lg:sticky lg:top-24 lg:mx-0 lg:max-w-none lg:self-start lg:pt-4">
           <div className="flex flex-wrap gap-2">
             {product.isNew && <span className="bg-cream px-2 py-1 text-[0.62rem] uppercase tracking-[0.16em]">New arrival</span>}
             {product.bestseller && <span className="bg-cream px-2 py-1 text-[0.62rem] uppercase tracking-[0.16em]">Bestseller</span>}
           </div>
-          <h1 className="mt-4 font-serif text-4xl font-normal leading-[1.05] sm:text-5xl">{product.name}</h1>
+          <h1 className="mt-3 font-serif text-[2.4rem] font-normal leading-[1.05] sm:mt-4 sm:text-5xl">{product.name}</h1>
           <p className="mt-2 text-[0.7rem] uppercase tracking-[0.18em] text-muted">18K gold plated · Anti-tarnish · Hypoallergenic</p>
           <p className="mt-5 flex items-baseline gap-3 text-xl">
             {formatPrice(product.price)}
@@ -132,7 +132,7 @@ async function ProductDetails({ params }: { params: PageProps<"/products/[slug]"
           </div>
           <TryOnButton slug={product.slug} name={product.name} price={product.price} art={art} option={product.option} />
 
-          <ul className="mt-8 grid grid-cols-3 border-y border-line py-5 text-center text-[0.65rem] uppercase tracking-[0.14em]">
+          <ul className="mt-8 grid grid-cols-3 border-y border-line py-5 text-center text-[0.6rem] uppercase tracking-[0.12em] sm:text-[0.65rem] sm:tracking-[0.14em]">
             {[
               ["shield", "Won't tarnish"],
               ["leaf", "Skin-safe"],
@@ -170,10 +170,10 @@ async function ProductDetails({ params }: { params: PageProps<"/products/[slug]"
       </div>
 
       {related.length > 0 && (
-        <section className="pt-28">
-          <div className="mb-10 text-center">
+        <section className="pt-20 sm:pt-28">
+          <div className="mb-8 text-center sm:mb-10">
             <p className="eyebrow">Complete the look</p>
-            <h2 className="mt-3 font-serif text-4xl font-normal sm:text-5xl">Pairs beautifully with</h2>
+            <h2 className="mt-3 font-serif text-[2.1rem] font-normal leading-tight sm:text-5xl">Pairs beautifully with</h2>
           </div>
           <Carousel label="Related pieces">
             <ProductRow products={related} />

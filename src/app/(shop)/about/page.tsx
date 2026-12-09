@@ -12,14 +12,14 @@ export const metadata: Metadata = {
 export default async function AboutPage() {
   const product = (await getProducts()).find((p) => p.category === "necklaces");
   return (
-    <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
-      <div className="grid items-center gap-12 lg:grid-cols-2">
-        <div className="relative aspect-[4/5] overflow-hidden">
+    <div className="mx-auto max-w-7xl px-5 pb-10 sm:px-6 sm:pt-14">
+      <div className="grid items-center gap-8 sm:gap-12 lg:grid-cols-2">
+        <div className="relative -mx-5 aspect-[4/5] overflow-hidden sm:mx-0 sm:aspect-[16/10] lg:aspect-[4/5]">
           {product && <ProductArt product={product} sizes="(min-width: 1024px) 50vw, 100vw" />}
         </div>
         <div className="max-w-xl">
           <p className="eyebrow">Our story</p>
-          <h1 className="mt-3 font-serif text-5xl leading-tight sm:text-6xl">
+          <h1 className="mt-3 font-serif text-[2.6rem] leading-[1.05] sm:text-6xl sm:leading-tight">
             Jewellery that keeps up with you
           </h1>
           <div className="mt-6 space-y-4 leading-relaxed text-muted">
@@ -35,7 +35,7 @@ export default async function AboutPage() {
               Every design is made to be worn daily: to work, to the gym, to dinner and back again.
             </p>
           </div>
-          <Link href="/shop" className="btn btn-dark mt-8">Explore the collection</Link>
+          <Link href="/shop" className="btn btn-dark mt-8 max-sm:w-full">Explore the collection</Link>
         </div>
       </div>
     </div>

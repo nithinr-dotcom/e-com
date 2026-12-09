@@ -22,7 +22,7 @@ export const edits = [
 
 export function Logo({ className = "" }: { className?: string }) {
   return (
-    <Link href="/" className={`whitespace-nowrap font-serif uppercase leading-none tracking-[0.3em] ${className}`} aria-label={`${site.name} home`}>
+    <Link href="/" className={`whitespace-nowrap font-serif uppercase leading-none ${className || "tracking-[0.3em]"}`} aria-label={`${site.name} home`}>
       Jorzz <span className="text-gold-dark">Aura</span>
     </Link>
   );
@@ -53,7 +53,7 @@ export async function Header() {
         ]}
       />
       <HeaderShell>
-        <div className="mx-auto grid h-full max-w-[90rem] grid-cols-[1fr_auto_1fr] items-center gap-4 px-4 sm:px-8">
+        <div className="mx-auto grid h-full max-w-[90rem] grid-cols-[1fr_auto_1fr] items-center gap-2 px-3 min-[400px]:px-4 sm:gap-4 sm:px-8">
           {/* Left: menu on mobile, main nav on desktop */}
           <div className="flex h-full items-center">
             <div className="-ml-2 lg:hidden">
@@ -115,10 +115,10 @@ export async function Header() {
             </nav>
           </div>
 
-          <Logo className="text-xl sm:text-[1.65rem]" />
+          <Logo className="text-lg tracking-[0.22em] min-[400px]:text-xl min-[400px]:tracking-[0.3em] sm:text-[1.65rem]" />
 
           {/* Right: utilities */}
-          <div className="flex items-center justify-end gap-1 sm:gap-2">
+          <div className="-mr-2 flex items-center justify-end sm:mr-0 sm:gap-2">
             <Link href="/care" className={`${navItem} mr-5 hidden xl:inline`}>Care</Link>
             <Link href="/about" className={`${navItem} mr-5 hidden xl:inline`}>Our story</Link>
             <SearchButton items={searchIndex} />

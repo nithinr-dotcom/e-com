@@ -6,6 +6,7 @@ import { useState } from "react";
 import { confirmPayment, placeOrder, type CheckoutInput } from "@/app/(shop)/checkout/actions";
 import { clearCart, useCart } from "@/lib/cart-store";
 import { formatPrice, site } from "@/lib/site";
+import { Icon } from "./Icon";
 import { ProductArt } from "./ProductArt";
 
 type RazorpayResponse = { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string };
@@ -38,7 +39,7 @@ export function CheckoutForm({ onlineEnabled, codEnabled }: { onlineEnabled: boo
 
   if (lines.length === 0) {
     return (
-      <div className="border border-line p-12 text-center">
+      <div className="border border-line px-6 py-12 text-center sm:p-12">
         <p className="font-serif text-2xl">Your bag is empty</p>
         <Link href="/shop" className="btn btn-dark mt-6">Start shopping</Link>
       </div>
@@ -47,6 +48,24 @@ export function CheckoutForm({ onlineEnabled, codEnabled }: { onlineEnabled: boo
 
   const shipping = subtotal >= site.freeShippingThreshold ? 0 : site.shippingFee;
   const codFee = method === "cod" ? site.codFee : 0;
+  const total = subtotal + shipping + codFee;
+
+  const items = (
+    <ul className="space-y-4">
+      {lines.map((l) => (
+        <li key={l.key} className="flex items-center gap-3 text-sm">
+          <div className="relative h-16 w-14 shrink-0 overflow-hidden">
+            <ProductArt product={l.art} sizes="56px" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <p>{l.name} × {l.qty}</p>
+            {l.optionValue && <p className="text-xs text-muted">{l.optionName}: {l.optionValue}</p>}
+          </div>
+          <p className="shrink-0">{formatPrice(l.price * l.qty)}</p>
+        </li>
+      ))}
+    </ul>
+  );
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -110,33 +129,46 @@ export function CheckoutForm({ onlineEnabled, codEnabled }: { onlineEnabled: boo
   }
 
   return (
-    <form onSubmit={onSubmit} className="grid gap-10 lg:grid-cols-[1.4fr_1fr]">
-      <div className="space-y-10">
+    <form onSubmit={onSubmit} className="grid gap-10 lg:grid-cols-[1.4fr_1fr] lg:gap-12">
+      <div className="space-y-9 sm:space-y-10">
+        {/* Phones and tablets: what you're paying for, up front and collapsible */}
+        <details className="group -mx-5 border-y border-line bg-cream sm:-mx-6 lg:hidden">
+          <summary className="flex items-center justify-between gap-4 px-5 py-4 text-sm sm:px-6">
+            <span className="flex items-center gap-2">
+              <span className="group-open:hidden">Show order summary</span>
+              <span className="hidden group-open:inline">Hide order summary</span>
+              <Icon name="chevron" className="chevron h-4 w-4 transition-transform" />
+            </span>
+            <span className="font-medium">{formatPrice(total)}</span>
+          </summary>
+          <div className="px-5 pb-5 sm:px-6">{items}</div>
+        </details>
+
         <fieldset className="space-y-4">
-          <legend className="mb-4 font-serif text-2xl">Contact</legend>
-          <input name="name" autoComplete="name" required placeholder="Full name" aria-label="Full name" className={input} />
+          <legend className="mb-3 font-serif text-2xl sm:mb-4">Contact</legend>
+          <input name="name" autoComplete="name" autoCapitalize="words" enterKeyHint="next" required placeholder="Full name" aria-label="Full name" className={input} />
           <div className="grid gap-4 sm:grid-cols-2">
-            <input name="email" type="email" autoComplete="email" required placeholder="Email" aria-label="Email" className={input} />
-            <input name="phone" type="tel" autoComplete="tel" required placeholder="Mobile number" aria-label="Mobile number" className={input} />
+            <input name="email" type="email" autoComplete="email" enterKeyHint="next" required placeholder="Email" aria-label="Email" className={input} />
+            <input name="phone" type="tel" inputMode="tel" autoComplete="tel" enterKeyHint="next" required placeholder="Mobile number" aria-label="Mobile number" className={input} />
           </div>
         </fieldset>
 
         <fieldset className="space-y-4">
-          <legend className="mb-4 font-serif text-2xl">Delivery address</legend>
+          <legend className="mb-3 font-serif text-2xl sm:mb-4">Delivery address</legend>
           <input name="line1" autoComplete="address-line1" required placeholder="House no., street, area" aria-label="Address line 1" className={input} />
           <input name="line2" autoComplete="address-line2" placeholder="Landmark (optional)" aria-label="Address line 2" className={input} />
-          <div className="grid gap-4 sm:grid-cols-3">
-            <input name="city" autoComplete="address-level2" required placeholder="City" aria-label="City" className={input} />
-            <input name="state" autoComplete="address-level1" required placeholder="State" aria-label="State" className={input} />
-            <input name="pincode" autoComplete="postal-code" inputMode="numeric" required placeholder="PIN code" aria-label="PIN code" className={input} />
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+            <input name="city" autoComplete="address-level2" enterKeyHint="next" required placeholder="City" aria-label="City" className={`${input} col-span-2 sm:col-span-1`} />
+            <input name="state" autoComplete="address-level1" enterKeyHint="next" required placeholder="State" aria-label="State" className={input} />
+            <input name="pincode" autoComplete="postal-code" inputMode="numeric" maxLength={6} enterKeyHint="done" required placeholder="PIN code" aria-label="PIN code" className={input} />
           </div>
         </fieldset>
 
         <fieldset>
-          <legend className="mb-4 font-serif text-2xl">Payment</legend>
+          <legend className="mb-3 font-serif text-2xl sm:mb-4">Payment</legend>
           <div className="space-y-3">
             {onlineEnabled && (
-              <label className={`flex cursor-pointer items-center gap-3 border p-4 ${method === "razorpay" ? "border-ink" : "border-line"}`}>
+              <label className={`flex cursor-pointer items-center gap-3 border p-4 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-gold ${method === "razorpay" ? "border-ink" : "border-line"}`}>
                 <input type="radio" name="method" checked={method === "razorpay"} onChange={() => setMethod("razorpay")} />
                 <span>
                   <span className="block text-sm font-medium">Pay online</span>
@@ -145,7 +177,7 @@ export function CheckoutForm({ onlineEnabled, codEnabled }: { onlineEnabled: boo
               </label>
             )}
             {codEnabled && (
-              <label className={`flex cursor-pointer items-center gap-3 border p-4 ${method === "cod" ? "border-ink" : "border-line"}`}>
+              <label className={`flex cursor-pointer items-center gap-3 border p-4 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-gold ${method === "cod" ? "border-ink" : "border-line"}`}>
                 <input type="radio" name="method" checked={method === "cod"} onChange={() => setMethod("cod")} />
                 <span>
                   <span className="block text-sm font-medium">Cash on delivery</span>
@@ -159,28 +191,15 @@ export function CheckoutForm({ onlineEnabled, codEnabled }: { onlineEnabled: boo
         </fieldset>
       </div>
 
-      <aside className="h-fit space-y-5 bg-cream p-6 lg:sticky lg:top-32">
-        <h2 className="font-serif text-2xl">Order summary</h2>
-        <ul className="space-y-4">
-          {lines.map((l) => (
-            <li key={l.key} className="flex items-center gap-3 text-sm">
-              <div className="relative h-16 w-14 shrink-0 overflow-hidden">
-                <ProductArt product={l.art} sizes="56px" />
-              </div>
-              <div className="flex-1">
-                <p>{l.name} × {l.qty}</p>
-                {l.optionValue && <p className="text-xs text-muted">{l.optionName}: {l.optionValue}</p>}
-              </div>
-              <p>{formatPrice(l.price * l.qty)}</p>
-            </li>
-          ))}
-        </ul>
-        <dl className="space-y-2 border-t border-line pt-4 text-sm">
+      <aside className="-mx-5 h-fit space-y-5 bg-cream p-5 sm:mx-0 sm:p-6 lg:sticky lg:top-24">
+        <h2 className="hidden font-serif text-2xl lg:block">Order summary</h2>
+        <div className="hidden lg:block">{items}</div>
+        <dl className="space-y-2 text-sm lg:border-t lg:border-line lg:pt-4">
           <div className="flex justify-between"><dt>Subtotal</dt><dd>{formatPrice(subtotal)}</dd></div>
           <div className="flex justify-between"><dt>Shipping</dt><dd>{shipping ? formatPrice(shipping) : "Free"}</dd></div>
           {codFee > 0 && <div className="flex justify-between"><dt>COD fee</dt><dd>{formatPrice(codFee)}</dd></div>}
           <div className="flex justify-between border-t border-line pt-3 text-base font-medium">
-            <dt>Total</dt><dd>{formatPrice(subtotal + shipping + codFee)}</dd>
+            <dt>Total</dt><dd>{formatPrice(total)}</dd>
           </div>
         </dl>
         {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
