@@ -1,5 +1,6 @@
 import Image from "next/image";
 import type { Product, ProductArtInfo } from "@/lib/products";
+import { productImages } from "@/lib/renders";
 
 // Placeholder artwork drawn in SVG, so the store looks finished before
 // photography is ready. As soon as a product has `image`, the photo is used.
@@ -105,11 +106,14 @@ export function ProductArt({
   priority?: boolean;
   sizes?: string;
 }) {
-  if (product.image) {
+  // Photo or studio render first; the drawn artwork is the last resort.
+  const images = productImages(product);
+  const src = images[Math.min(variant, images.length - 1)];
+  if (src) {
     return (
       <Image
-        src={product.image}
-        alt={product.name}
+        src={src}
+        alt={variant ? `${product.name}, detail` : product.name}
         fill
         sizes={sizes}
         priority={priority}

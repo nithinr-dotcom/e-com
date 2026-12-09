@@ -1,80 +1,115 @@
+import Image from "next/image";
 import Link from "next/link";
+import { TabbedCarousel } from "@/components/Carousel";
+import { Icon } from "@/components/Icon";
 import { ProductArt } from "@/components/ProductArt";
-import { ProductGrid } from "@/components/ProductCard";
-import { Promises } from "@/components/Promises";
-import { Newsletter } from "@/components/Newsletter";
+import { ProductRow } from "@/components/ProductCard";
 import { categories } from "@/lib/products";
-import { getBestsellers, getProducts } from "@/lib/server/catalog";
+import { getProducts } from "@/lib/server/catalog";
+import { promises } from "@/lib/site";
 
 // SAMPLE copy. Replace with real reviews (e.g. from Judge.me or Google) before launch.
 const testimonials = [
   { quote: "I've showered in my huggies every day for months and they still look brand new.", name: "Customer name", piece: "Everyday Huggie Hoops" },
-  { quote: "Finally earrings that don't make my ears itch. The gold looks so expensive.", name: "Customer name", piece: "Classic Pearl Studs" },
+  { quote: "Finally earrings that don't make my ears itch. The gold looks so expensive.", name: "Customer name", piece: "Pearl Studs" },
   { quote: "Bought the Luna necklace as a gift and ended up ordering one for myself.", name: "Customer name", piece: "Luna Pendant Necklace" },
 ];
 
+function SectionHead({ eyebrow, title, link }: { eyebrow: string; title: string; link?: { href: string; label: string } }) {
+  return (
+    <div className="mb-10 flex flex-col items-center text-center">
+      <p className="eyebrow">{eyebrow}</p>
+      <h2 className="mt-3 font-serif text-4xl font-normal sm:text-5xl">{title}</h2>
+      {link && (
+        <Link href={link.href} className="link-u link-u-on mt-5 text-[0.7rem] uppercase tracking-[0.2em]">
+          {link.label}
+        </Link>
+      )}
+    </div>
+  );
+}
+
 export default async function Home() {
   const all = await getProducts();
-  const bestsellers = await getBestsellers();
-  // Hero uses the first three bestsellers (or any products) from the database.
-  const hero = [...bestsellers, ...all].slice(0, 3);
+  const bestsellers = all.filter((p) => p.bestseller);
+  const newIn = [...all.filter((p) => p.isNew), ...all.filter((p) => !p.isNew)].slice(0, 8);
+  const gifts = all.filter((p) => p.price < 1500);
+  const gallery = [...all].sort((a, b) => a.slug.localeCompare(b.slug)).slice(0, 6);
 
   return (
     <>
-      {/* Hero */}
-      <section className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 sm:px-6 lg:grid-cols-2 lg:py-20">
-        <div className="max-w-xl">
-          <p className="eyebrow">Anti-tarnish · Hypoallergenic · 18K gold plated</p>
-          <h1 className="mt-5 font-serif text-5xl leading-[1.05] sm:text-6xl lg:text-7xl">
-            Gold that stays. <em className="text-gold-dark">Glow</em> that lasts.
-          </h1>
-          <p className="mt-6 text-lg leading-relaxed text-muted">
-            Everyday jewellery you can shower, sweat and sleep in, made kind to sensitive skin and
-            finished in rich 18K gold.
-          </p>
-          <div className="mt-9 flex flex-wrap gap-3">
-            <Link href="/shop" className="btn btn-dark">Shop the collection</Link>
-            <Link href="#bestsellers" className="btn btn-outline">Bestsellers</Link>
+      {/* Hero: full-bleed studio image; copy overlays it on desktop, sits below on mobile */}
+      <section className="relative isolate overflow-hidden bg-cream">
+        <div className="relative aspect-[4/3] sm:aspect-[16/10] lg:aspect-auto lg:h-[calc(100svh-7.25rem)] lg:max-h-[860px] lg:min-h-[560px]">
+          <Image
+            src="/renders/hero.webp"
+            alt="Gold crescent necklace, pearl ring, huggie hoops and halo ring on a warm backdrop"
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover object-[80%_50%] lg:object-center"
+          />
+          <div className="absolute inset-0 hidden bg-gradient-to-r from-ivory/70 via-ivory/10 to-transparent lg:block" />
+        </div>
+        <div className="lg:absolute lg:inset-0 lg:flex lg:items-center">
+          <div className="mx-auto w-full max-w-[90rem] px-5 pb-12 pt-8 sm:px-8 lg:py-0">
+            <div className="fade-up max-w-xl">
+              <p className="eyebrow">Anti-tarnish · Hypoallergenic · 18K gold plated</p>
+              <h1 className="mt-4 font-serif text-[3rem] font-normal leading-[0.98] sm:text-7xl lg:mt-5 lg:text-[5.6rem]">
+                Gold that stays.
+                <br />
+                <em className="text-gold-dark">Glow</em> that lasts.
+              </h1>
+              <p className="mt-5 max-w-md text-base leading-relaxed text-ink/75 sm:text-lg lg:mt-6">
+                Demi-fine jewellery you can shower, sweat and sleep in. Kind to sensitive skin, finished in rich 18K gold.
+              </p>
+              <div className="mt-8 flex flex-wrap gap-3 lg:mt-9">
+                <Link href="/shop" className="btn btn-dark max-sm:flex-1">Shop the collection</Link>
+                <Link href="/shop?edit=bestsellers" className="btn btn-outline max-sm:flex-1 lg:bg-ivory/40 lg:backdrop-blur-sm">Bestsellers</Link>
+              </div>
+            </div>
           </div>
         </div>
-        {hero.length === 3 && (
-        <div className="grid grid-cols-5 grid-rows-6 gap-3 sm:gap-4" style={{ aspectRatio: "5 / 5" }}>
-          <div className="relative col-span-3 row-span-6 overflow-hidden">
-            <ProductArt product={hero[0]} priority sizes="(min-width: 1024px) 30vw, 60vw" />
-          </div>
-          <div className="relative col-span-2 row-span-3 overflow-hidden">
-            <ProductArt product={hero[1]} priority sizes="(min-width: 1024px) 20vw, 40vw" />
-          </div>
-          <div className="relative col-span-2 row-span-3 overflow-hidden">
-            <ProductArt product={hero[2]} priority sizes="(min-width: 1024px) 20vw, 40vw" />
-          </div>
-        </div>
-        )}
       </section>
 
-      {/* Promises */}
-      <section className="mx-auto max-w-7xl px-4 sm:px-6" aria-label="Our promise">
-        <Promises />
+      {/* Promise strip */}
+      <section aria-label="Our promise" className="border-b border-line">
+        <ul className="no-scrollbar mx-auto flex max-w-[90rem] snap-x gap-10 overflow-x-auto px-5 py-5 sm:px-8 lg:justify-between">
+          {promises.map((p) => (
+            <li key={p.title} className="flex shrink-0 snap-start items-center gap-3 text-[0.7rem] uppercase tracking-[0.18em]">
+              <Icon name={p.icon} className="h-5 w-5 text-gold-dark" />
+              {p.title}
+            </li>
+          ))}
+          <li className="flex shrink-0 snap-start items-center gap-3 text-[0.7rem] uppercase tracking-[0.18em]">
+            <Icon name="truck" className="h-5 w-5 text-gold-dark" />
+            Free shipping over ₹999
+          </li>
+        </ul>
       </section>
 
       {/* Categories */}
-      <section className="mx-auto max-w-7xl px-4 pt-24 sm:px-6">
-        <div className="text-center">
-          <p className="eyebrow">Shop by category</p>
-          <h2 className="mt-3 font-serif text-4xl sm:text-5xl">Find your everyday piece</h2>
-        </div>
-        <ul className="mt-12 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+      <section className="reveal mx-auto max-w-[90rem] px-5 pt-24 sm:px-8">
+        <SectionHead eyebrow="Shop by category" title="Find your everyday piece" />
+        <ul className="no-scrollbar -mx-5 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-5 sm:px-0 lg:grid-cols-5">
           {categories.map((c) => {
-            const cover = all.find((p) => p.category === c.slug);
+            const cover = all.find((p) => p.category === c.slug && p.bestseller) ?? all.find((p) => p.category === c.slug);
+            const count = all.filter((p) => p.category === c.slug).length;
             return (
-              <li key={c.slug}>
+              <li key={c.slug} className="w-[62%] shrink-0 snap-start sm:w-auto">
                 <Link href={`/collections/${c.slug}`} className="group block">
-                  <div className="relative aspect-square overflow-hidden rounded-full bg-cream">
-                    <div className="h-full w-full transition-transform duration-500 group-hover:scale-110">
-                      {cover && <ProductArt product={cover} sizes="20vw" />}
+                  <div className="img-fade relative aspect-[3/4] overflow-hidden bg-cream">
+                    <div className="relative h-full w-full transition-transform duration-[1.2s] ease-[var(--ease-lux)] group-hover:scale-[1.06]">
+                      {cover && <ProductArt product={cover} sizes="(min-width: 1024px) 18vw, 60vw" />}
                     </div>
                   </div>
-                  <p className="mt-4 text-center font-serif text-2xl group-hover:text-gold-dark">{c.name}</p>
+                  <div className="mt-4 flex items-baseline justify-between">
+                    <p className="font-serif text-2xl">{c.name}</p>
+                    <span className="text-xs text-muted">{count}</span>
+                  </div>
+                  <p className="mt-1 flex items-center gap-2 text-[0.68rem] uppercase tracking-[0.18em] text-muted transition-colors group-hover:text-ink">
+                    Shop now <Icon name="arrow" className="h-3.5 w-3.5 transition-transform duration-500 group-hover:translate-x-1" />
+                  </p>
                 </Link>
               </li>
             );
@@ -82,73 +117,120 @@ export default async function Home() {
         </ul>
       </section>
 
-      {/* Bestsellers */}
-      <section id="bestsellers" className="mx-auto max-w-7xl scroll-mt-28 px-4 pt-24 sm:px-6">
-        <div className="mb-10 flex items-end justify-between gap-4">
-          <div>
-            <p className="eyebrow">Most loved</p>
-            <h2 className="mt-3 font-serif text-4xl sm:text-5xl">Bestsellers</h2>
-          </div>
-          <Link href="/shop" className="text-xs uppercase tracking-[0.18em] underline underline-offset-8">View all</Link>
+      {/* Edits carousel */}
+      <section className="reveal mx-auto max-w-[90rem] px-5 pt-28 sm:px-8">
+        <div className="mb-2 text-center">
+          <p className="eyebrow">Most loved</p>
         </div>
-        <ProductGrid products={bestsellers.slice(0, 4)} />
+        <TabbedCarousel
+          tabs={[
+            { label: "Bestsellers", content: <ProductRow products={bestsellers} /> },
+            { label: "New in", content: <ProductRow products={newIn} /> },
+            { label: "Under ₹1,500", content: <ProductRow products={gifts} /> },
+          ]}
+        />
       </section>
 
-      {/* What it's made of */}
-      <section className="mt-24 bg-cream">
-        <div className="mx-auto grid max-w-7xl gap-12 px-4 py-20 sm:px-6 lg:grid-cols-2">
-          <div>
-            <p className="eyebrow">Why it doesn&apos;t tarnish</p>
-            <h2 className="mt-3 font-serif text-4xl sm:text-5xl">Three layers of lasting shine</h2>
-            <p className="mt-6 max-w-md leading-relaxed text-muted">
-              Ordinary fashion jewellery is brass with a thin wash of colour, which is why it turns
-              green. Ours is built in layers, each with a job to do.
-            </p>
-            <Link href="/care" className="btn btn-outline mt-8">Read the care guide</Link>
+      {/* Editorial split */}
+      <section className="reveal mt-28 bg-cream">
+        <div className="mx-auto grid max-w-[90rem] lg:grid-cols-2">
+          <div className="relative aspect-[4/5] lg:aspect-auto lg:min-h-[720px]">
+            <Image src="/renders/editorial.webp" alt="Emerald solitaire ring resting on a zircon tennis bracelet" fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
           </div>
-          <ol className="space-y-4">
-            {[
-              ["01", "Hypoallergenic base", "316L stainless steel core: strong, nickel-free and lead-free, so it's safe for sensitive skin."],
-              ["02", "18K gold plating", "A thick layer of real 18K gold gives the warm, rich colour of fine jewellery."],
-              ["03", "Anti-tarnish seal", "A clear protective coat locks the gold in against water, sweat and perfume."],
-            ].map(([n, title, text]) => (
-              <li key={n} className="flex gap-6 bg-ivory p-6">
-                <span className="font-serif text-4xl text-gold-dark">{n}</span>
-                <div>
-                  <h3 className="font-serif text-2xl">{title}</h3>
-                  <p className="mt-1 text-sm leading-relaxed text-muted">{text}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
+          <div className="flex flex-col justify-center px-6 py-16 sm:px-12 lg:px-20">
+            <p className="eyebrow">Why it doesn&apos;t tarnish</p>
+            <h2 className="mt-4 font-serif text-4xl font-normal leading-[1.05] sm:text-6xl">
+              Made to be <em className="text-gold-dark">lived in</em>.
+            </h2>
+            <p className="mt-6 max-w-md leading-relaxed text-muted">
+              Ordinary fashion jewellery is brass with a thin wash of colour, which is why it turns green. Ours is built in layers, each with a job to do.
+            </p>
+            <ol className="mt-10 max-w-md divide-y divide-line border-y border-line">
+              {[
+                ["01", "Hypoallergenic base", "316L stainless steel: strong, nickel-free and lead-free."],
+                ["02", "18K gold plating", "A thick layer of real 18K gold for a warm, rich colour."],
+                ["03", "Anti-tarnish seal", "A clear coat that locks the gold in against water and sweat."],
+              ].map(([n, title, text]) => (
+                <li key={n} className="flex gap-6 py-5">
+                  <span className="font-serif text-xl text-gold-dark">{n}</span>
+                  <div>
+                    <h3 className="font-serif text-2xl">{title}</h3>
+                    <p className="mt-1 text-sm leading-relaxed text-muted">{text}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+            <Link href="/care" className="link-u link-u-on mt-10 self-start text-[0.7rem] uppercase tracking-[0.2em]">
+              Read the care guide
+            </Link>
+          </div>
         </div>
+      </section>
+
+      {/* Gift edit: image and copy side by side */}
+      <section className="reveal mx-auto max-w-[90rem] px-5 pt-28 sm:px-8">
+        <Link href="/shop?edit=gifts" className="group grid overflow-hidden bg-blush/50 lg:grid-cols-[1.4fr_1fr]">
+          <div className="relative aspect-[4/3] overflow-hidden">
+            <Image
+              src="/renders/gift.webp"
+              alt="Ruby solitaire, twisted band and pearls on blush silk"
+              fill
+              sizes="(min-width: 1024px) 60vw, 100vw"
+              className="object-cover transition-transform duration-[1.6s] ease-[var(--ease-lux)] group-hover:scale-[1.04]"
+            />
+          </div>
+          <div className="flex flex-col justify-center px-7 py-12 sm:px-12 lg:px-14">
+            <p className="eyebrow">The gift edit</p>
+            <h2 className="mt-4 font-serif text-4xl font-normal leading-[1.05] sm:text-6xl">
+              Little boxes <em className="text-gold-dark">of glow</em>
+            </h2>
+            <p className="mt-5 max-w-sm leading-relaxed text-muted">
+              Every piece arrives gift-ready in our signature box with a care pouch. Thoughtful gifts, all under ₹1,500.
+            </p>
+            <span className="btn btn-dark mt-9 self-start">Shop gifts</span>
+          </div>
+        </Link>
       </section>
 
       {/* Testimonials */}
-      <section className="mx-auto max-w-7xl px-4 pt-24 sm:px-6">
-        <div className="text-center">
-          <p className="eyebrow">From our community</p>
-          <h2 className="mt-3 font-serif text-4xl sm:text-5xl">Worn every day, loved for years</h2>
-        </div>
-        <ul className="mt-12 grid gap-6 md:grid-cols-3">
+      <section className="reveal mx-auto max-w-[90rem] px-5 pt-28 sm:px-8">
+        <SectionHead eyebrow="From our community" title="Worn every day, loved for years" />
+        <ul className="grid gap-px bg-line md:grid-cols-3">
           {testimonials.map((t, i) => (
-            <li key={i} className="border border-line p-8">
-              <p className="text-gold-dark" aria-label="5 out of 5 stars">★★★★★</p>
-              <blockquote className="mt-4 font-serif text-2xl leading-snug">“{t.quote}”</blockquote>
-              <p className="mt-6 text-xs uppercase tracking-[0.15em] text-muted">{t.name} · {t.piece}</p>
+            <li key={i} className="flex flex-col bg-ivory px-6 py-10 text-center md:px-10">
+              <p className="flex justify-center gap-1 text-gold-dark" aria-label="5 out of 5 stars">
+                {Array.from({ length: 5 }, (_, n) => (
+                  <svg key={n} viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-current" aria-hidden>
+                    <path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9L12 3.5z" />
+                  </svg>
+                ))}
+              </p>
+              <blockquote className="mt-6 flex-1 font-serif text-2xl leading-snug">“{t.quote}”</blockquote>
+              <p className="mt-8 text-[0.68rem] uppercase tracking-[0.18em] text-muted">
+                {t.name} · {t.piece}
+              </p>
             </li>
           ))}
         </ul>
       </section>
 
-      {/* Newsletter */}
-      <section className="mx-auto max-w-3xl px-4 pt-24 text-center sm:px-6">
-        <p className="eyebrow">The Aura list</p>
-        <h2 className="mt-3 font-serif text-4xl sm:text-5xl">10% off your first order</h2>
-        <p className="mt-4 text-muted">New drops, styling notes and members-only offers. No spam, ever.</p>
-        <div className="mx-auto mt-8 max-w-md">
-          <Newsletter />
-        </div>
+      {/* Social gallery */}
+      <section className="reveal mx-auto max-w-[90rem] px-5 pt-28 sm:px-8">
+        <SectionHead eyebrow="#JorzzAura" title="Styled by you" link={{ href: "https://instagram.com/", label: "Follow on Instagram" }} />
+        <ul className="grid grid-cols-3 gap-1.5 sm:gap-3 lg:grid-cols-6">
+          {gallery.map((p, i) => (
+            <li key={p.slug}>
+              <Link href={`/products/${p.slug}`} className="group relative block aspect-square overflow-hidden bg-cream">
+                <div className="relative h-full w-full transition-transform duration-[1.2s] ease-[var(--ease-lux)] group-hover:scale-110">
+                  <ProductArt product={p} variant={i % 2} sizes="(min-width: 1024px) 16vw, 33vw" />
+                </div>
+                <span className="absolute inset-0 flex items-center justify-center bg-ink/0 text-[0.65rem] uppercase tracking-[0.2em] text-ivory opacity-0 transition-all duration-500 group-hover:bg-ink/30 group-hover:opacity-100">
+                  Shop
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </section>
     </>
   );

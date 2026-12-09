@@ -1,6 +1,18 @@
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
-import { CartDrawer } from "@/components/CartDrawer";
+import { CartDrawer, type Suggestion } from "@/components/CartDrawer";
+import { toArtInfo } from "@/lib/products";
+import { getProducts } from "@/lib/server/catalog";
+
+async function Drawer() {
+  const products = await getProducts();
+  const suggestions: Suggestion[] = products
+    .filter((p) => p.stock > 0)
+    .sort((a, b) => Number(!!b.bestseller) - Number(!!a.bestseller) || a.price - b.price)
+    .slice(0, 6)
+    .map((p) => ({ slug: p.slug, name: p.name, price: p.price, art: toArtInfo(p), option: p.option }));
+  return <CartDrawer suggestions={suggestions} />;
+}
 
 export default function ShopLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -16,7 +28,7 @@ export default function ShopLayout({ children }: { children: React.ReactNode }) 
         {children}
       </main>
       <Footer />
-      <CartDrawer />
+      <Drawer />
     </>
   );
 }

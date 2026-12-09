@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { CollectionView } from "@/components/CollectionView";
+import { Suspense } from "react";
+import { CollectionFromUrl, CollectionView } from "@/components/CollectionView";
 import { getProducts } from "@/lib/server/catalog";
 
 export const metadata: Metadata = {
@@ -10,12 +11,16 @@ export const metadata: Metadata = {
 export default async function ShopPage() {
   const products = await getProducts();
   return (
-    <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
-      <header className="mb-10 text-center">
+    <div className="mx-auto max-w-[90rem] px-5 pb-10 pt-14 sm:px-8 sm:pt-20">
+      <header className="fade-up mb-10 text-center">
         <p className="eyebrow">The collection</p>
-        <h1 className="mt-3 font-serif text-5xl sm:text-6xl">Shop all</h1>
+        <h1 className="mt-3 font-serif text-5xl font-normal sm:text-7xl">Shop all</h1>
+        <p className="mx-auto mt-4 max-w-md text-muted">Everyday demi-fine pieces, made to layer, stack and live in.</p>
       </header>
-      <CollectionView products={products} />
+      {/* Filters come from the URL; the fallback is the full, unfiltered list */}
+      <Suspense fallback={<CollectionView products={products} />}>
+        <CollectionFromUrl products={products} />
+      </Suspense>
     </div>
   );
 }

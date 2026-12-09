@@ -1,11 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { AddToCart } from "@/components/AddToCart";
 import { Icon } from "@/components/Icon";
 import { ProductArt } from "@/components/ProductArt";
-import { ProductGrid } from "@/components/ProductCard";
-import { Promises } from "@/components/Promises";
+import { Carousel } from "@/components/Carousel";
+import { Gallery } from "@/components/Gallery";
+import { ProductRow } from "@/components/ProductCard";
+import { RecentlyViewed } from "@/components/RecentlyViewed";
+import { productImages } from "@/lib/renders";
 import { getCategory, toArtInfo } from "@/lib/products";
 import { getProduct, getProducts, getRelated } from "@/lib/server/catalog";
 import { formatPrice, site } from "@/lib/site";
@@ -25,21 +29,47 @@ export async function generateMetadata({ params }: PageProps<"/products/[slug]">
 
 function Accordion({ title, children, open = false }: { title: string; children: React.ReactNode; open?: boolean }) {
   return (
-    <details className="border-b border-line py-4" open={open}>
-      <summary className="flex items-center justify-between text-xs uppercase tracking-[0.18em]">
+    <details className="group border-b border-line" open={open}>
+      <summary className="flex items-center justify-between py-5 text-[0.72rem] uppercase tracking-[0.18em]">
         {title}
-        <Icon name="chevron" className="chevron h-4 w-4 transition-transform" />
+        <Icon name="plus" className="h-4 w-4 transition-transform duration-300 group-open:rotate-45" />
       </summary>
-      <div className="pt-4 text-sm leading-relaxed text-muted">{children}</div>
+      <div className="pb-6 text-sm leading-relaxed text-muted">{children}</div>
     </details>
   );
 }
 
-export default async function ProductPage({ params }: PageProps<"/products/[slug]">) {
+function ProductSkeleton() {
+  return (
+    <div className="mx-auto grid max-w-[90rem] gap-8 px-5 pt-14 sm:px-8 lg:grid-cols-[1.25fr_1fr] lg:gap-16">
+      <div className="aspect-[4/5] animate-pulse bg-cream" />
+      <div className="space-y-4 pt-4">
+        <div className="h-10 w-3/4 animate-pulse bg-cream" />
+        <div className="h-6 w-1/4 animate-pulse bg-cream" />
+        <div className="h-24 animate-pulse bg-cream" />
+      </div>
+    </div>
+  );
+}
+
+// The page reads its URL inside Suspense so navigation can show the
+// skeleton instantly while the product streams in.
+export default function ProductPage({ params }: PageProps<"/products/[slug]">) {
+  return (
+    <Suspense fallback={<ProductSkeleton />}>
+      <ProductDetails params={params} />
+    </Suspense>
+  );
+}
+
+async function ProductDetails({ params }: { params: PageProps<"/products/[slug]">["params"] }) {
   const product = await getProduct((await params).slug);
   if (!product) notFound();
   const category = getCategory(product.category)!;
   const onSale = product.compareAtPrice && product.compareAtPrice > product.price;
+  const related = await getRelated(product, 8);
+  const art = toArtInfo(product);
+  const views = Math.max(1, productImages(product).length);
 
   // Structured data so Google can show price and availability in results.
   const jsonLd = {
@@ -56,64 +86,64 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
     },
   };
 
+  const slides = Array.from({ length: views === 1 ? 3 : views }, (_, n) => (
+    <ProductArt key={n} product={product} variant={n} priority={n === 0} sizes="(min-width: 1024px) 50vw, 100vw" />
+  ));
+
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+    <div className="mx-auto max-w-[90rem] px-5 pb-10 pt-6 sm:px-8">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
-      <nav aria-label="Breadcrumb" className="mb-8 text-xs uppercase tracking-[0.15em] text-muted">
+      <nav aria-label="Breadcrumb" className="mb-6 text-[0.68rem] uppercase tracking-[0.16em] text-muted">
         <Link href="/" className="hover:text-ink">Home</Link>
         <span className="mx-2">/</span>
         <Link href={`/collections/${category.slug}`} className="hover:text-ink">{category.name}</Link>
-        <span className="mx-2">/</span>
-        <span className="text-ink">{product.name}</span>
+        <span className="mx-2 hidden sm:inline">/</span>
+        <span className="hidden text-ink sm:inline">{product.name}</span>
       </nav>
 
-      <div className="grid gap-10 lg:grid-cols-[1.2fr_1fr] lg:gap-16">
-        <div className="grid grid-cols-2 gap-3">
-          <div className="relative col-span-2 aspect-[4/5] overflow-hidden">
-            <ProductArt product={product} priority sizes="(min-width: 1024px) 55vw, 100vw" />
-          </div>
-          <div className="relative aspect-[4/5] overflow-hidden">
-            <ProductArt product={product} variant={1} sizes="(min-width: 1024px) 27vw, 50vw" />
-          </div>
-          <div className="relative aspect-[4/5] overflow-hidden">
-            <ProductArt product={product} variant={2} sizes="(min-width: 1024px) 27vw, 50vw" />
-          </div>
-        </div>
+      <div className="grid gap-8 lg:grid-cols-[1.25fr_1fr] lg:gap-16 xl:gap-24">
+        <Gallery slides={slides} label={product.name} />
 
-        <div className="lg:sticky lg:top-32 lg:self-start">
-          {product.isNew && <p className="eyebrow mb-3">New arrival</p>}
-          <h1 className="font-serif text-4xl leading-tight sm:text-5xl">{product.name}</h1>
-          <p className="mt-4 text-xl">
+        <div className="lg:sticky lg:top-24 lg:self-start lg:pt-4">
+          <div className="flex flex-wrap gap-2">
+            {product.isNew && <span className="bg-cream px-2 py-1 text-[0.62rem] uppercase tracking-[0.16em]">New arrival</span>}
+            {product.bestseller && <span className="bg-cream px-2 py-1 text-[0.62rem] uppercase tracking-[0.16em]">Bestseller</span>}
+          </div>
+          <h1 className="mt-4 font-serif text-4xl font-normal leading-[1.05] sm:text-5xl">{product.name}</h1>
+          <p className="mt-2 text-[0.7rem] uppercase tracking-[0.18em] text-muted">18K gold plated · Anti-tarnish · Hypoallergenic</p>
+          <p className="mt-5 flex items-baseline gap-3 text-xl">
             {formatPrice(product.price)}
             {onSale && (
               <>
-                <s className="ml-3 text-base text-muted">{formatPrice(product.compareAtPrice!)}</s>
-                <span className="ml-3 bg-blush px-2 py-1 align-middle text-xs uppercase tracking-[0.12em]">
+                <s className="text-base text-muted">{formatPrice(product.compareAtPrice!)}</s>
+                <span className="text-xs uppercase tracking-[0.14em] text-gold-dark">
                   Save {Math.round((1 - product.price / product.compareAtPrice!) * 100)}%
                 </span>
               </>
             )}
           </p>
-          <p className="mt-1 text-xs text-muted">Inclusive of all taxes</p>
-          <p className="mt-6 leading-relaxed text-muted">{product.description}</p>
+          <p className="mt-1 text-xs text-muted">Inclusive of all taxes · Free shipping over {formatPrice(site.freeShippingThreshold)}</p>
+          <p className="mt-6 leading-relaxed text-ink/80">{product.description}</p>
 
           <div className="mt-8">
-            <AddToCart
-              slug={product.slug}
-              name={product.name}
-              price={product.price}
-              stock={product.stock}
-              art={toArtInfo(product)}
-              option={product.option}
-            />
+            <AddToCart slug={product.slug} name={product.name} price={product.price} stock={product.stock} art={art} option={product.option} />
           </div>
 
-          <div className="mt-6">
-            <Promises compact />
-          </div>
+          <ul className="mt-8 grid grid-cols-3 border-y border-line py-5 text-center text-[0.65rem] uppercase tracking-[0.14em]">
+            {[
+              ["shield", "Won't tarnish"],
+              ["leaf", "Skin-safe"],
+              ["gift", "Gift-ready"],
+            ].map(([icon, label]) => (
+              <li key={label} className="flex flex-col items-center gap-2">
+                <Icon name={icon as "shield"} className="h-6 w-6 text-gold-dark" />
+                {label}
+              </li>
+            ))}
+          </ul>
 
-          <div className="mt-8 border-t border-line">
+          <div>
             <Accordion title="Details & materials" open>
               <ul className="list-disc space-y-1 pl-5">
                 {product.details.map((d) => <li key={d}>{d}</li>)}
@@ -125,17 +155,31 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
               shine longest. <Link href="/care" className="underline underline-offset-4">Full care guide</Link>
             </Accordion>
             <Accordion title="Shipping & returns">
-              Free shipping on orders over {formatPrice(site.freeShippingThreshold)}. Dispatched within
-              1–2 business days. Easy 7-day returns on unworn pieces in original packaging.
+              Free shipping on orders over {formatPrice(site.freeShippingThreshold)}, otherwise {formatPrice(site.shippingFee)}.
+              Dispatched within 1–2 business days. Cash on delivery available. Easy 7-day returns on
+              unworn pieces in original packaging.
+            </Accordion>
+            <Accordion title="Gifting">
+              Every order arrives in our signature Jorzz Aura box with a care pouch, ready to give.
+              Prices are never printed on the packaging.
             </Accordion>
           </div>
         </div>
       </div>
 
-      <section className="pt-24">
-        <h2 className="mb-10 font-serif text-4xl">You may also like</h2>
-        <ProductGrid products={await getRelated(product)} />
-      </section>
+      {related.length > 0 && (
+        <section className="pt-28">
+          <div className="mb-10 text-center">
+            <p className="eyebrow">Complete the look</p>
+            <h2 className="mt-3 font-serif text-4xl font-normal sm:text-5xl">Pairs beautifully with</h2>
+          </div>
+          <Carousel label="Related pieces">
+            <ProductRow products={related} />
+          </Carousel>
+        </section>
+      )}
+
+      <RecentlyViewed current={{ slug: product.slug, name: product.name, price: product.price, art }} />
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { CollectionView } from "@/components/CollectionView";
+import { Suspense } from "react";
+import { CollectionFromUrl, CollectionView } from "@/components/CollectionView";
 import { categories, getCategory } from "@/lib/products";
 import { getProductsByCategory } from "@/lib/server/catalog";
 
@@ -17,17 +18,31 @@ export async function generateMetadata({ params }: PageProps<"/collections/[cate
   };
 }
 
-export default async function CollectionPage({ params }: PageProps<"/collections/[category]">) {
+async function Collection({ params }: { params: PageProps<"/collections/[category]">["params"] }) {
   const category = getCategory((await params).category);
   if (!category) notFound();
+  const products = await getProductsByCategory(category.slug);
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
-      <header className="mb-10 text-center">
-        <p className="eyebrow">{category.blurb}</p>
-        <h1 className="mt-3 font-serif text-5xl sm:text-6xl">{category.name}</h1>
+    <>
+      <header className="fade-up mb-10 text-center">
+        <p className="eyebrow">Collection</p>
+        <h1 className="mt-3 font-serif text-5xl font-normal sm:text-7xl">{category.name}</h1>
+        <p className="mx-auto mt-4 max-w-md text-muted">{category.blurb}.</p>
       </header>
-      <CollectionView products={await getProductsByCategory(category.slug)} active={category.slug} />
+      <Suspense fallback={<CollectionView products={products} active={category.slug} />}>
+        <CollectionFromUrl products={products} active={category.slug} />
+      </Suspense>
+    </>
+  );
+}
+
+export default function CollectionPage({ params }: PageProps<"/collections/[category]">) {
+  return (
+    <div className="mx-auto max-w-[90rem] px-5 pb-10 pt-14 sm:px-8 sm:pt-20">
+      <Suspense fallback={<div className="h-[70vh]" />}>
+        <Collection params={params} />
+      </Suspense>
     </div>
   );
 }

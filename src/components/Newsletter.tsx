@@ -3,37 +3,31 @@
 import { useState } from "react";
 
 // Hook this up to your email tool (Klaviyo, Mailchimp, Brevo...) in onSubmit.
-export function Newsletter({ dark = false }: { dark?: boolean }) {
+export function Newsletter() {
   const [done, setDone] = useState(false);
 
   if (done) {
-    return <p className={dark ? "text-sm text-gold" : "text-sm text-gold-dark"}>Thank you. You&apos;re on the list.</p>;
+    return <p className="font-serif text-2xl text-gold-dark">Thank you. You&apos;re on the list.</p>;
   }
 
   return (
     <form
-      className="flex"
+      className="flex border-b border-ink"
       onSubmit={(e) => {
         e.preventDefault();
         setDone(true);
       }}
     >
-      <label htmlFor={dark ? "nl-footer" : "nl-page"} className="sr-only">
-        Email address
-      </label>
+      <label htmlFor="nl-email" className="sr-only">Email address</label>
       <input
-        id={dark ? "nl-footer" : "nl-page"}
+        id="nl-email"
         type="email"
         required
-        placeholder="Your email"
-        className={`min-w-0 flex-1 border px-4 py-3 text-sm outline-none ${
-          dark
-            ? "border-ivory/30 bg-transparent text-ivory placeholder:text-ivory/50 focus:border-gold"
-            : "border-line bg-white text-ink placeholder:text-muted focus:border-gold-dark"
-        }`}
+        placeholder="Your email address"
+        className="min-w-0 flex-1 bg-transparent py-3 text-base outline-none placeholder:text-muted"
       />
-      <button type="submit" className={`btn ${dark ? "bg-gold text-ink hover:bg-ivory" : "btn-dark"}`}>
-        Join
+      <button type="submit" className="link-u py-3 pl-4 text-[0.72rem] uppercase tracking-[0.2em]">
+        Subscribe
       </button>
     </form>
   );

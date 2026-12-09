@@ -10,6 +10,10 @@
   --color-ink: #2a2320;
   --color-muted: #6b6058;
   --color-line: #e6dccf;
+  --color-stone: #ebe2d7;
+  --color-sand: #d9c8b4;
+
+  --ease-lux: cubic-bezier(0.22, 1, 0.36, 1);
 
   --font-serif: var(--font-cormorant), ui-serif, Georgia, serif;
   --font-sans: var(--font-jost), ui-sans-serif, system-ui, sans-serif;
@@ -37,6 +41,7 @@ body {
 }
 
 .btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -45,7 +50,7 @@ body {
   font-size: 0.8rem;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+  transition: background-color 0.35s var(--ease-lux), color 0.35s var(--ease-lux), border-color 0.35s var(--ease-lux);
 }
 .btn-dark {
   background: var(--color-ink);
@@ -63,6 +68,79 @@ body {
   color: var(--color-ivory);
 }
 
+.btn-light {
+  background: var(--color-ivory);
+  color: var(--color-ink);
+}
+.btn-light:hover {
+  background: var(--color-ink);
+  color: var(--color-ivory);
+}
+
+/* Underline that draws in from the left on hover */
+.link-u {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  padding-bottom: 2px;
+  transition: background-size 0.45s var(--ease-lux);
+}
+.link-u:hover,
+.link-u:focus-visible,
+.link-u[aria-current="page"] {
+  background-size: 100% 1px;
+}
+.link-u-on {
+  background-size: 100% 1px;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Images settle in softly instead of popping */
+.img-fade img {
+  animation: img-in 0.9s var(--ease-lux) both;
+}
+@keyframes img-in {
+  from { opacity: 0; transform: scale(1.02); }
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+.fade-up {
+  animation: fade-up 1s var(--ease-lux) both;
+}
+
+/* Sections rise in as they scroll into view, where the browser supports it */
+@supports (animation-timeline: view()) {
+  .reveal {
+    animation: fade-up linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 35%;
+  }
+}
+
+@keyframes drawer-in {
+  from { transform: translateX(100%); }
+}
+@keyframes drawer-in-left {
+  from { transform: translateX(-100%); }
+}
+@keyframes overlay-in {
+  from { opacity: 0; }
+}
+@keyframes drop-in {
+  from { opacity: 0; transform: translateY(-8px); }
+}
+.drawer-r { animation: drawer-in 0.5s var(--ease-lux); }
+.drawer-l { animation: drawer-in-left 0.5s var(--ease-lux); }
+.overlay-in { animation: overlay-in 0.4s ease; }
+.drop-in { animation: drop-in 0.35s var(--ease-lux); }
+
 details > summary {
   list-style: none;
   cursor: pointer;
@@ -78,7 +156,14 @@ details[open] .chevron {
   html {
     scroll-behavior: auto;
   }
-  * {
+  *,
+  *::before,
+  *::after {
     transition: none !important;
+    animation: none !important;
   }
+}
+
+input[type="search"]::-webkit-search-cancel-button {
+  display: none;
 }
