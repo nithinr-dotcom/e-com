@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { addToCart } from "@/lib/cart-store";
-import type { ProductArtInfo } from "@/lib/products";
+import { stockFor, type ProductArtInfo, type Variant } from "@/lib/products";
 import { formatPrice } from "@/lib/site";
 import { Icon } from "./Icon";
 
@@ -13,6 +13,7 @@ type Props = {
   stock: number;
   art: ProductArtInfo;
   option?: { name: string; values: string[] };
+  variants?: Variant[];
 };
 
 function addDays(d: Date, n: number) {
@@ -26,8 +27,9 @@ function addDays(d: Date, n: number) {
 }
 
 /** Options, quantity and add-to-bag, plus a sticky bar on small screens. */
-export function AddToCart({ slug, name, price, stock, art, option }: Props) {
-  const [choice, setChoice] = useState(option?.values[0]);
+export function AddToCart({ slug, name, price, stock, art, option, variants }: Props) {
+  const left = (v?: string) => stockFor({ stock, variants }, v);
+  const [choice, setChoice] = useState(option?.values.find((v) => left(v) > 0) ?? option?.values[0]);
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
   const [showBar, setShowBar] = useState(false);
@@ -69,7 +71,9 @@ export function AddToCart({ slug, name, price, stock, art, option }: Props) {
   };
 
   const soldOut = stock <= 0;
-  const max = Math.min(stock, 10);
+  const choiceStock = left(choice);
+  const choiceOut = !soldOut && choiceStock <= 0;
+  const max = Math.max(1, Math.min(choiceStock, 10));
 
   return (
     <div className="space-y-6">
@@ -77,28 +81,43 @@ export function AddToCart({ slug, name, price, stock, art, option }: Props) {
         <fieldset>
           <legend className="mb-3 flex w-full justify-between text-[0.72rem] uppercase tracking-[0.18em]">
             <span>
-              {option.name}: <span className="text-muted">{choice}</span>
+              {option.name}: <span className="text-muted">{choice}{choiceOut ? " · sold out" : ""}</span>
             </span>
           </legend>
           <div className="flex flex-wrap gap-2">
-            {option.values.map((v) => (
-              <label
-                key={v}
-                className={`flex h-11 min-w-12 cursor-pointer items-center justify-center border px-4 text-sm transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-gold ${
-                  choice === v ? "border-ink bg-ink text-ivory" : "border-line hover:border-ink"
-                }`}
-              >
-                <input type="radio" name={`${slug}-option`} value={v} checked={choice === v} onChange={() => setChoice(v)} className="sr-only" />
-                {v}
-              </label>
-            ))}
+            {option.values.map((v) => {
+              const out = left(v) <= 0;
+              return (
+                <label
+                  key={v}
+                  className={`relative flex h-11 min-w-12 cursor-pointer items-center justify-center border px-4 text-sm transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-gold ${
+                    choice === v ? "border-ink bg-ink text-ivory" : out ? "border-line text-muted/70 line-through decoration-muted/60" : "border-line hover:border-ink"
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name={`${slug}-option`}
+                    value={v}
+                    checked={choice === v}
+                    onChange={() => {
+                      setChoice(v);
+                      setQty((q) => Math.max(1, Math.min(q, left(v), 10)));
+                    }}
+                    className="sr-only"
+                    aria-describedby={out ? `${slug}-${v}-out` : undefined}
+                  />
+                  {v}
+                  {out && <span id={`${slug}-${v}-out`} className="sr-only">sold out</span>}
+                </label>
+              );
+            })}
           </div>
         </fieldset>
       )}
 
-      {soldOut ? (
+      {soldOut || choiceOut ? (
         <button type="button" className="btn w-full cursor-not-allowed bg-line text-muted" disabled>
-          Sold out
+          {soldOut ? "Sold out" : `${option?.name ?? "This option"} ${choice} is sold out`}
         </button>
       ) : (
         <div className="flex gap-3">
@@ -125,9 +144,9 @@ export function AddToCart({ slug, name, price, stock, art, option }: Props) {
 
       {!soldOut && (
         <div className="space-y-2 text-sm">
-          {stock <= 5 && (
+          {!choiceOut && choiceStock <= 5 && (
             <p className="flex items-center gap-2 text-gold-dark">
-              <span className="h-1.5 w-1.5 rounded-full bg-gold-dark" /> Only {stock} left in stock
+              <span className="h-1.5 w-1.5 rounded-full bg-gold-dark" /> Only {choiceStock} left{choice ? ` in ${option?.name.toLowerCase()} ${choice}` : " in stock"}
             </p>
           )}
           <p className="flex items-center gap-2 text-muted">
@@ -153,7 +172,7 @@ export function AddToCart({ slug, name, price, stock, art, option }: Props) {
                 {choice ? ` · ${option?.name} ${choice}` : ""}
               </p>
             </div>
-            <button type="button" className="btn btn-dark shrink-0 px-5" onClick={add} tabIndex={showBar ? 0 : -1}>
+            <button type="button" className="btn btn-dark shrink-0 px-5 disabled:bg-line disabled:text-muted" onClick={add} disabled={choiceOut} tabIndex={showBar ? 0 : -1}>
               {added ? "Added" : "Add to bag"}
             </button>
           </div>

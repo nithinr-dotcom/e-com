@@ -5,6 +5,7 @@ import { ObjectId } from "mongodb";
 import { z } from "zod";
 import { site } from "@/lib/site";
 import { collections, type OrderDoc } from "@/lib/server/db";
+import { CouponError, describeCoupon, discountFor, findApplicableCoupon } from "@/lib/server/coupons";
 import { CheckoutError, confirmCodOrder, markPaid, nextOrderNumber, quoteCart } from "@/lib/server/orders";
 import { createRazorpayOrder, razorpayEnabled, verifyPaymentSignature } from "@/lib/server/razorpay";
 
@@ -35,6 +36,7 @@ const checkoutSchema = z.object({
     pincode: z.string().trim().regex(/^[1-9]\d{5}$/, "Enter a valid 6-digit PIN code."),
   }),
   method: z.enum(["razorpay", "cod"]),
+  couponCode: z.string().trim().max(30).optional(),
 });
 
 export type CheckoutInput = z.input<typeof checkoutSchema>;
@@ -62,7 +64,7 @@ export async function placeOrder(input: CheckoutInput): Promise<PlaceOrderResult
   }
 
   try {
-    const quote = await quoteCart(data.items, data.method);
+    const quote = await quoteCart(data.items, data.method, { couponCode: data.couponCode, phone: data.customer.phone });
     const now = new Date();
     const order: OrderDoc = {
       _id: new ObjectId(),
@@ -124,4 +126,35 @@ export async function confirmPayment(input: z.input<typeof confirmSchema>) {
   }
   await markPaid(razorpay_order_id, razorpay_payment_id);
   return { ok: true as const };
+}
+
+const couponCheckSchema = z.object({
+  code: z.string().trim().min(1, "Enter a code.").max(30),
+  items: checkoutSchema.shape.items,
+});
+
+export type CouponCheck =
+  | { ok: false; error: string }
+  | { ok: true; code: string; summary: string; discount: number; freeShipping: boolean };
+
+/** Lets the checkout show a coupon's effect before the order is placed. placeOrder checks it again. */
+export async function checkCoupon(input: z.input<typeof couponCheckSchema>): Promise<CouponCheck> {
+  const parsed = couponCheckSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Enter a code." };
+  try {
+    // Price from the database, as placeOrder will.
+    const { subtotal } = await quoteCart(parsed.data.items, "cod");
+    const c = await findApplicableCoupon(parsed.data.code, subtotal);
+    return {
+      ok: true,
+      code: c.code,
+      summary: c.description || describeCoupon(c),
+      discount: discountFor(c, subtotal),
+      freeShipping: c.type === "free_shipping",
+    };
+  } catch (err) {
+    if (err instanceof CouponError || err instanceof CheckoutError) return { ok: false, error: err.message };
+    console.error("checkCoupon failed", err);
+    return { ok: false, error: "Couldn't check that code. Please try again." };
+  }
 }

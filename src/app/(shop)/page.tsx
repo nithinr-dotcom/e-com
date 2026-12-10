@@ -1,11 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
 import { TabbedCarousel } from "@/components/Carousel";
+import { HeroBanners } from "@/components/HeroBanners";
 import { Icon } from "@/components/Icon";
 import { ProductArt } from "@/components/ProductArt";
 import { ProductRow } from "@/components/ProductCard";
 import { categories } from "@/lib/products";
 import { getProducts } from "@/lib/server/catalog";
+import { getStorefrontContent } from "@/lib/server/content";
 import { promises } from "@/lib/site";
 
 // SAMPLE copy. Replace with real reviews (e.g. from Judge.me or Google) before launch.
@@ -30,7 +32,7 @@ function SectionHead({ eyebrow, title, link }: { eyebrow: string; title: string;
 }
 
 export default async function Home() {
-  const all = await getProducts();
+  const [all, { hero }] = await Promise.all([getProducts(), getStorefrontContent()]);
   const bestsellers = all.filter((p) => p.bestseller);
   const newIn = [...all.filter((p) => p.isNew), ...all.filter((p) => !p.isNew)].slice(0, 8);
   const gifts = all.filter((p) => p.price < 1500);
@@ -38,7 +40,10 @@ export default async function Home() {
 
   return (
     <>
-      {/* Hero: full-bleed studio image; copy overlays it on desktop, sits below on mobile */}
+      {/* Hero: banners from the admin when there are any, otherwise the studio image */}
+      {hero.length ? (
+        <HeroBanners banners={hero} />
+      ) : (
       <section className="relative isolate overflow-hidden bg-cream">
         <div className="relative aspect-[4/3] sm:aspect-[16/10] lg:aspect-auto lg:h-[calc(100svh-7.25rem)] lg:max-h-[860px] lg:min-h-[560px]">
           <Image
@@ -76,6 +81,7 @@ export default async function Home() {
           </div>
         </div>
       </section>
+      )}
 
       {/* Promise strip */}
       <section aria-label="Our promise" className="border-b border-line">

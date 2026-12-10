@@ -1,7 +1,7 @@
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { CartDrawer, type Suggestion } from "@/components/CartDrawer";
-import { toArtInfo } from "@/lib/products";
+import { stockFor, toArtInfo } from "@/lib/products";
 import { getProducts } from "@/lib/server/catalog";
 
 async function Drawer() {
@@ -10,7 +10,13 @@ async function Drawer() {
     .filter((p) => p.stock > 0)
     .sort((a, b) => Number(!!b.bestseller) - Number(!!a.bestseller) || a.price - b.price)
     .slice(0, 6)
-    .map((p) => ({ slug: p.slug, name: p.name, price: p.price, art: toArtInfo(p), option: p.option }));
+    .map((p) => ({
+      slug: p.slug,
+      name: p.name,
+      price: p.price,
+      art: toArtInfo(p),
+      option: p.option && { name: p.option.name, values: p.option.values.filter((v) => stockFor(p, v) > 0) },
+    }));
   return <CartDrawer suggestions={suggestions} />;
 }
 

@@ -48,3 +48,14 @@ export const promises = [
     icon: "gift",
   },
 ] as const;
+
+const costFormatter = new Intl.NumberFormat(site.locale, {
+  style: "currency",
+  currency: site.currency,
+  maximumFractionDigits: 2,
+});
+
+/** Like formatPrice, but keeps paise: purchase costs are often fractional. */
+export function formatCost(amount: number) {
+  return costFormatter.format(amount);
+}

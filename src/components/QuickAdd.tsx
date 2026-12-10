@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { addToCart } from "@/lib/cart-store";
-import type { ProductArtInfo } from "@/lib/products";
+import { stockFor, type ProductArtInfo, type Variant } from "@/lib/products";
 import { Icon } from "./Icon";
 
 type Props = {
@@ -11,13 +11,14 @@ type Props = {
   price: number;
   art: ProductArtInfo;
   option?: { name: string; values: string[] };
+  variants?: Variant[];
 };
 
 /**
  * Add to bag from a product card. Slides up on hover with a mouse; on touch
  * screens (phones and tablets alike) a small + button opens it. Pieces with sizes show the sizes.
  */
-export function QuickAdd({ slug, name, price, art, option }: Props) {
+export function QuickAdd({ slug, name, price, art, option, variants }: Props) {
   const [open, setOpen] = useState(false);
   const add = (value?: string) => {
     addToCart({ slug, name, price, art, optionName: option?.name, optionValue: value });
@@ -49,8 +50,9 @@ export function QuickAdd({ slug, name, price, art, option }: Props) {
                   key={v}
                   type="button"
                   onClick={() => add(v)}
-                  className="min-h-9 min-w-10 border border-line px-2.5 py-1.5 text-xs transition-colors hover:border-ink hover:bg-ink hover:text-ivory"
-                  aria-label={`Add ${name}, ${option.name} ${v}`}
+                  disabled={stockFor({ stock: 1, variants }, v) <= 0}
+                  className="min-h-9 min-w-10 border border-line px-2.5 py-1.5 text-xs transition-colors hover:border-ink hover:bg-ink hover:text-ivory disabled:pointer-events-none disabled:text-muted/60 disabled:line-through"
+                  aria-label={`Add ${name}, ${option.name} ${v}${stockFor({ stock: 1, variants }, v) <= 0 ? " (sold out)" : ""}`}
                 >
                   {v}
                 </button>

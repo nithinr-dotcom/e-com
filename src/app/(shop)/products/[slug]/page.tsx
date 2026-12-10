@@ -70,7 +70,8 @@ async function ProductDetails({ params }: { params: PageProps<"/products/[slug]"
   const onSale = product.compareAtPrice && product.compareAtPrice > product.price;
   const related = await getRelated(product, 8);
   const art = toArtInfo(product);
-  const views = Math.max(1, productImages(product).length);
+  // Photos or renders as they are; the drawn placeholder gets three framings.
+  const photos = productImages(product).length;
 
   // Structured data so Google can show price and availability in results.
   const jsonLd = {
@@ -87,7 +88,7 @@ async function ProductDetails({ params }: { params: PageProps<"/products/[slug]"
     },
   };
 
-  const slides = Array.from({ length: views === 1 ? 3 : views }, (_, n) => (
+  const slides = Array.from({ length: photos || 3 }, (_, n) => (
     <ProductArt key={n} product={product} variant={n} priority={n === 0} sizes="(min-width: 1024px) 50vw, 100vw" />
   ));
 
@@ -128,7 +129,7 @@ async function ProductDetails({ params }: { params: PageProps<"/products/[slug]"
           <p className="mt-6 leading-relaxed text-ink/80">{product.description}</p>
 
           <div className="mt-8">
-            <AddToCart slug={product.slug} name={product.name} price={product.price} stock={product.stock} art={art} option={product.option} />
+            <AddToCart slug={product.slug} name={product.name} price={product.price} stock={product.stock} art={art} option={product.option} variants={product.variants} />
           </div>
           <TryOnButton slug={product.slug} name={product.name} price={product.price} art={art} option={product.option} />
 

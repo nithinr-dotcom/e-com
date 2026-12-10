@@ -38,9 +38,24 @@ export default async function OrderDetailPage({ params }: PageProps<"/admin/orde
             </table>
             <dl className="mt-4 space-y-1 border-t border-line pt-4 text-sm">
               <div className="flex justify-between"><dt>Subtotal</dt><dd>{formatPrice(o.subtotal)}</dd></div>
+              {!!o.discount && (
+                <div className="flex justify-between text-green-800">
+                  <dt>Discount{o.coupon && <> · <Link href="/admin/offers" className="font-mono underline-offset-4 hover:underline">{o.coupon.code}</Link></>}</dt>
+                  <dd>−{formatPrice(o.discount)}</dd>
+                </div>
+              )}
               <div className="flex justify-between"><dt>Shipping</dt><dd>{formatPrice(o.shipping)}</dd></div>
               {o.codFee > 0 && <div className="flex justify-between"><dt>COD fee</dt><dd>{formatPrice(o.codFee)}</dd></div>}
               <div className="flex justify-between font-medium"><dt>Total</dt><dd>{formatPrice(o.total)}</dd></div>
+              {o.items.every((i) => i.cost != null) && (
+                <div className="flex justify-between pt-2 text-muted">
+                  <dt>Your cost · profit</dt>
+                  <dd>
+                    {formatPrice(o.items.reduce((n, i) => n + i.cost! * i.qty, 0))} ·{" "}
+                    <span className="text-green-800">{formatPrice(o.subtotal - (o.discount ?? 0) - o.items.reduce((n, i) => n + i.cost! * i.qty, 0))}</span>
+                  </dd>
+                </div>
+              )}
             </dl>
           </section>
           <section className="grid gap-6 sm:grid-cols-2">

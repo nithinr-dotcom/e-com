@@ -1,12 +1,18 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
-import type { CategorySlug, Product } from "@/lib/products";
+import { DEFAULT_LOW_STOCK, type AdminProduct, type CategorySlug, type Product } from "@/lib/products";
 import { collections, type ProductDoc } from "./db";
 
 export const PRODUCTS_TAG = "products";
 
+/** Public fields only: this object is sent to the storefront and to browsers. */
 export function toProduct(doc: ProductDoc): Product {
   // Map explicitly so only plain, serialisable values leave the server.
+  const images = (doc.images ?? []).filter(Boolean);
+  const option = doc.option?.values?.length ? { name: doc.option.name, values: [...doc.option.values] } : undefined;
+  const variants = option && doc.variants?.length
+    ? option.values.map((value) => ({ value, stock: doc.variants!.find((v) => v.value === value)?.stock ?? 0 }))
+    : undefined;
   return {
     id: doc._id.toHexString(),
     slug: doc.slug,
@@ -17,14 +23,28 @@ export function toProduct(doc: ProductDoc): Product {
     short: doc.short,
     description: doc.description,
     details: doc.details ?? [],
-    option: doc.option?.values?.length ? doc.option : undefined,
+    option,
+    variants,
     stone: doc.stone ?? "none",
     bestseller: !!doc.bestseller,
     isNew: !!doc.isNew,
-    image: doc.image || undefined,
+    image: images[0] || doc.image || undefined,
+    images: images.length ? images : undefined,
     tint: doc.tint || "#f4ede3",
     stock: doc.stock ?? 0,
     active: doc.active !== false,
+  };
+}
+
+/** Everything, including cost and supplier. Admin pages only. */
+export function toAdminProduct(doc: ProductDoc): AdminProduct {
+  return {
+    ...toProduct(doc),
+    sku: doc.sku || undefined,
+    costPrice: doc.costPrice ?? undefined,
+    supplier: doc.supplier || undefined,
+    weightGrams: doc.weightGrams ?? undefined,
+    lowStockAt: doc.lowStockAt ?? DEFAULT_LOW_STOCK,
   };
 }
 

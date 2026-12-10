@@ -1,13 +1,7 @@
-import Link from "next/link";
 import { Suspense } from "react";
 import { logout } from "@/app/admin/actions";
+import { AdminNav } from "@/components/admin/AdminNav";
 import { requireAdmin } from "@/lib/server/auth";
-
-const nav = [
-  { href: "/admin", label: "Dashboard" },
-  { href: "/admin/orders", label: "Orders" },
-  { href: "/admin/products", label: "Products" },
-];
 
 async function Gate({ children }: { children: React.ReactNode }) {
   const admin = await requireAdmin();
@@ -23,16 +17,7 @@ async function Gate({ children }: { children: React.ReactNode }) {
             <button type="submit" className="px-1 py-2 text-xs text-ivory/70 underline underline-offset-4 hover:text-ivory">Sign out</button>
           </form>
         </div>
-        <nav className="no-scrollbar flex gap-1 overflow-x-auto px-2 pb-2 md:flex-col md:overflow-visible md:px-3 md:pb-0">
-          {nav.map((n) => (
-            <Link key={n.href} href={n.href} className="shrink-0 px-3 py-2.5 text-sm text-ivory/80 hover:bg-ivory/10 hover:text-ivory md:py-2">
-              {n.label}
-            </Link>
-          ))}
-          {process.env.SITE_URL && (
-            <a href={process.env.SITE_URL} className="shrink-0 px-3 py-2.5 text-sm text-ivory/60 hover:text-ivory md:py-2">View store ↗</a>
-          )}
-        </nav>
+        <AdminNav storeUrl={process.env.SITE_URL} />
         <form action={logout} className="mt-auto hidden border-t border-ivory/10 p-6 text-xs text-ivory/60 md:block">
           <p className="truncate">{admin.email}</p>
           <button type="submit" className="mt-2 underline underline-offset-4 hover:text-ivory">Sign out</button>

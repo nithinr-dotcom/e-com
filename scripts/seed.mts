@@ -16,6 +16,12 @@ await db.collection("orders").createIndex({ "razorpay.orderId": 1 }, { sparse: t
 await db.collection("orders").createIndex({ status: 1, createdAt: -1 });
 await db.collection("orders").createIndex({ createdAt: -1 });
 await db.collection("admins").createIndex({ email: 1 }, { unique: true });
+await db.collection("coupons").createIndex({ code: 1 }, { unique: true });
+await db.collection("banners").createIndex({ active: 1, position: 1 });
+await db.collection("stock_moves").createIndex({ productId: 1, createdAt: -1 });
+await db.collection("stock_moves").createIndex({ createdAt: -1 });
+await db.collection("stock_moves").createIndex({ reason: 1, createdAt: -1 });
+await db.collection("orders").createIndex({ "coupon.code": 1, "customer.phone": 1 }, { sparse: true });
 
 let inserted = 0;
 for (const [i, p] of seedProducts.entries()) {

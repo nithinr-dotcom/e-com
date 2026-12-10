@@ -2,6 +2,7 @@ import Link from "next/link";
 import { categories } from "@/lib/products";
 import { formatPrice, site } from "@/lib/site";
 import { getProducts } from "@/lib/server/catalog";
+import { getStorefrontContent } from "@/lib/server/content";
 import { AnnouncementBar } from "./AnnouncementBar";
 import { CartButton } from "./CartButton";
 import { HeaderShell } from "./HeaderShell";
@@ -29,7 +30,7 @@ export function Logo({ className = "" }: { className?: string }) {
 }
 
 export async function Header() {
-  const products = await getProducts();
+  const [products, { announcements }] = await Promise.all([getProducts(), getStorefrontContent()]);
   const featured = products.filter((p) => p.bestseller).slice(0, 2);
   const searchIndex: SearchItem[] = products.map((p) => ({
     slug: p.slug,
@@ -44,14 +45,7 @@ export async function Header() {
 
   return (
     <>
-      <AnnouncementBar
-        messages={[
-          `Free shipping on orders over ${formatPrice(site.freeShippingThreshold)}`,
-          "Anti-tarnish promise on every piece",
-          "Gift-ready in our signature box",
-          "Cash on delivery available across India",
-        ]}
-      />
+      <AnnouncementBar messages={announcements} />
       <HeaderShell>
         <div className="mx-auto grid h-full max-w-[90rem] grid-cols-[1fr_auto_1fr] items-center gap-2 px-3 min-[400px]:px-4 sm:gap-4 sm:px-8">
           {/* Left: menu on mobile, main nav on desktop */}

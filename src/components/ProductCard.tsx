@@ -55,6 +55,7 @@ export function ProductCard({ product, priority = false }: { product: Product; p
             price={product.price}
             art={toArtInfo(product)}
             option={product.option}
+            variants={product.variants}
           />
         )}
       </div>

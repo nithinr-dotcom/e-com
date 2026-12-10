@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { confirmPayment, placeOrder, type CheckoutInput } from "@/app/(shop)/checkout/actions";
+import { checkCoupon, confirmPayment, placeOrder, type CheckoutInput, type CouponCheck } from "@/app/(shop)/checkout/actions";
 import { clearCart, useCart } from "@/lib/cart-store";
 import { formatPrice, site } from "@/lib/site";
 import { Icon } from "./Icon";
@@ -36,6 +36,28 @@ export function CheckoutForm({ onlineEnabled, codEnabled }: { onlineEnabled: boo
   const [method, setMethod] = useState<"razorpay" | "cod">(onlineEnabled ? "razorpay" : "cod");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [code, setCode] = useState("");
+  const [coupon, setCoupon] = useState<(Extract<CouponCheck, { ok: true }> & { forCart: string }) | null>(null);
+  const [couponError, setCouponError] = useState<string | null>(null);
+  const [checking, setChecking] = useState(false);
+
+  const cartKey = lines.map((l) => `${l.key}:${l.qty}`).join("|");
+  const applyCoupon = async (raw: string) => {
+    setCouponError(null);
+    setChecking(true);
+    const res = await checkCoupon({ code: raw, items: lines.map((l) => ({ slug: l.slug, optionValue: l.optionValue, qty: l.qty })) }).catch(() => ({
+      ok: false as const,
+      error: "Couldn't check that code. Please try again.",
+    }));
+    setChecking(false);
+    if (res.ok) {
+      setCoupon({ ...res, forCart: cartKey });
+      setCode("");
+    } else {
+      setCoupon(null);
+      setCouponError(res.error);
+    }
+  };
 
   if (lines.length === 0) {
     return (
@@ -46,9 +68,12 @@ export function CheckoutForm({ onlineEnabled, codEnabled }: { onlineEnabled: boo
     );
   }
 
-  const shipping = subtotal >= site.freeShippingThreshold ? 0 : site.shippingFee;
+  // If the bag changed after the code was checked, its discount may be different now.
+  const stale = !!coupon && coupon.forCart !== cartKey;
+  const discount = coupon && !stale ? coupon.discount : 0;
+  const shipping = (coupon && !stale && coupon.freeShipping) || subtotal >= site.freeShippingThreshold ? 0 : site.shippingFee;
   const codFee = method === "cod" ? site.codFee : 0;
-  const total = subtotal + shipping + codFee;
+  const total = subtotal - discount + shipping + codFee;
 
   const items = (
     <ul className="space-y-4">
@@ -84,6 +109,7 @@ export function CheckoutForm({ onlineEnabled, codEnabled }: { onlineEnabled: boo
         pincode: get("pincode"),
       },
       method,
+      couponCode: coupon?.code,
     };
 
     try {
@@ -194,8 +220,55 @@ export function CheckoutForm({ onlineEnabled, codEnabled }: { onlineEnabled: boo
       <aside className="-mx-5 h-fit space-y-5 bg-cream p-5 sm:mx-0 sm:p-6 lg:sticky lg:top-24">
         <h2 className="hidden font-serif text-2xl lg:block">Order summary</h2>
         <div className="hidden lg:block">{items}</div>
-        <dl className="space-y-2 text-sm lg:border-t lg:border-line lg:pt-4">
+        <div className="lg:border-t lg:border-line lg:pt-4">
+          {coupon ? (
+            <div className="flex items-start justify-between gap-3 border border-dashed border-gold-dark/60 bg-ivory/70 px-3 py-2.5 text-sm">
+              <p>
+                <span className="font-mono font-medium">{coupon.code}</span> applied
+                <span className="block text-xs text-muted">{coupon.summary}</span>
+                {stale && (
+                  <button type="button" onClick={() => void applyCoupon(coupon.code)} className="mt-1 text-xs text-gold-dark underline underline-offset-4">
+                    {checking ? "Checking…" : "Your bag changed. Update the discount"}
+                  </button>
+                )}
+              </p>
+              <button type="button" onClick={() => setCoupon(null)} className="-my-1 shrink-0 px-1 py-1 text-xs uppercase tracking-[0.12em] text-muted underline-offset-4 hover:text-ink hover:underline">
+                Remove
+              </button>
+            </div>
+          ) : (
+            <div>
+              <label htmlFor="coupon" className="text-xs uppercase tracking-[0.14em] text-muted">Offer code</label>
+              <div className="mt-1.5 flex">
+                <input
+                  id="coupon"
+                  value={code}
+                  onChange={(e) => setCode(e.target.value.toUpperCase())}
+                  onKeyDown={(e) => {
+                    // Enter applies the code instead of placing the order.
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      if (code.trim()) void applyCoupon(code);
+                    }
+                  }}
+                  autoComplete="off"
+                  autoCapitalize="characters"
+                  enterKeyHint="done"
+                  placeholder="Enter code"
+                  aria-describedby={couponError ? "coupon-error" : undefined}
+                  className="min-w-0 flex-1 border border-line bg-white px-3 py-2.5 font-mono text-sm uppercase outline-none placeholder:font-sans placeholder:normal-case focus:border-gold-dark"
+                />
+                <button type="button" onClick={() => void applyCoupon(code)} disabled={!code.trim() || checking} className="shrink-0 border border-l-0 border-ink bg-ink px-4 text-[0.7rem] uppercase tracking-[0.16em] text-ivory disabled:opacity-50">
+                  {checking ? "…" : "Apply"}
+                </button>
+              </div>
+              {couponError && <p id="coupon-error" role="alert" className="mt-1.5 text-xs text-red-700">{couponError}</p>}
+            </div>
+          )}
+        </div>
+        <dl className="space-y-2 text-sm">
           <div className="flex justify-between"><dt>Subtotal</dt><dd>{formatPrice(subtotal)}</dd></div>
+          {discount > 0 && <div className="flex justify-between text-gold-dark"><dt>Discount</dt><dd>−{formatPrice(discount)}</dd></div>}
           <div className="flex justify-between"><dt>Shipping</dt><dd>{shipping ? formatPrice(shipping) : "Free"}</dd></div>
           {codFee > 0 && <div className="flex justify-between"><dt>COD fee</dt><dd>{formatPrice(codFee)}</dd></div>}
           <div className="flex justify-between border-t border-line pt-3 text-base font-medium">

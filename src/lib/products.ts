@@ -10,6 +10,10 @@ export type Category = {
   blurb: string;
 };
 
+/** Stock held for one value of a product's option, e.g. ring size 7. */
+export type Variant = { value: string; stock: number };
+
+/** What the storefront sees. Never add cost or supplier data here: it is sent to browsers. */
 export type Product = {
   id: string;
   slug: string;
@@ -21,21 +25,46 @@ export type Product = {
   description: string;
   details: string[];
   option?: { name: string; values: string[] };
+  /** Per-value stock when the product has an option; `stock` is then their sum. */
+  variants?: Variant[];
   stone?: "none" | "pearl" | "zircon" | "emerald" | "ruby";
   bestseller?: boolean;
   isNew?: boolean;
-  /** Put real photos in /public/products and set e.g. "/products/luna-pendant.jpg" */
+  /** Main photo (the first of `images`). */
   image?: string;
+  /** All uploaded photos, main first. */
+  images?: string[];
   /** Background tint for the placeholder artwork */
   tint: string;
   stock: number;
   active: boolean;
 };
 
-/** The fields needed to draw a product thumbnail (also stored in the cart). */
-export type ProductArtInfo = Pick<Product, "slug" | "name" | "category" | "stone" | "tint" | "image">;
+/** Admin-only fields, kept off the storefront. */
+export type ProductPrivate = {
+  sku?: string;
+  /** Weighted average cost per piece (what you paid). */
+  costPrice?: number;
+  supplier?: string;
+  weightGrams?: number;
+  /** Flag as low stock at or below this count. */
+  lowStockAt: number;
+};
 
-export type SeedProduct = Omit<Product, "id" | "stock" | "active">;
+export type AdminProduct = Product & ProductPrivate;
+
+export const DEFAULT_LOW_STOCK = 5;
+
+/** Stock still available for one option value (falls back to the product total). */
+export function stockFor(p: Pick<Product, "stock" | "variants">, value?: string) {
+  if (value && p.variants?.length) return p.variants.find((v) => v.value === value)?.stock ?? 0;
+  return p.stock;
+}
+
+/** The fields needed to draw a product thumbnail (also stored in the cart). */
+export type ProductArtInfo = Pick<Product, "slug" | "name" | "category" | "stone" | "tint" | "image" | "images">;
+
+export type SeedProduct = Omit<Product, "id" | "stock" | "active" | "variants" | "images">;
 
 export const categories: Category[] = [
   { slug: "necklaces", name: "Necklaces", blurb: "Pendants, chains and layering pieces" },

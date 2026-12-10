@@ -53,6 +53,9 @@ async function OrderDetails({ params }: { params: Promise<{ id: string }> }) {
             ))}
           </ul>
           <dl className="mt-4 space-y-1 border-t border-line pt-4 text-sm">
+            {!!order.discount && (
+              <div className="flex justify-between text-gold-dark"><dt>Discount{order.coupon ? ` (${order.coupon.code})` : ""}</dt><dd>−{formatPrice(order.discount)}</dd></div>
+            )}
             <div className="flex justify-between"><dt>Shipping</dt><dd>{order.shipping ? formatPrice(order.shipping) : "Free"}</dd></div>
             {order.codFee > 0 && <div className="flex justify-between"><dt>COD fee</dt><dd>{formatPrice(order.codFee)}</dd></div>}
             <div className="flex justify-between font-medium"><dt>Total</dt><dd>{formatPrice(order.total)}</dd></div>
